@@ -50,7 +50,7 @@ admin_heading('Data Siswa SMA GLITZ', 'Direktori data master siswa untuk peminja
 </div>
 
 <form class="card admin-id-search" method="get" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-    <input name="q" value="<?= e($filter) ?>" placeholder="Cari NIS, nama siswa, atau email..." style="flex:1;min-width:220px;">
+    <input name="q" value="<?= e($filter) ?>" placeholder="Cari NIM, nama siswa, atau email..." style="flex:1;min-width:220px;">
     <select name="kelas" style="width:auto;min-width:160px;">
         <option value="">-- Semua Kelas --</option>
         <?php foreach ($kelasList as $k): ?>
@@ -71,7 +71,7 @@ admin_heading('Data Siswa SMA GLITZ', 'Direktori data master siswa untuk peminja
     <table>
         <thead>
             <tr>
-                <th>NIS</th>
+                <th>NIM</th>
                 <th>Nama Lengkap</th>
                 <th>Kelas</th>
                 <th>Alamat Terdaftar</th>

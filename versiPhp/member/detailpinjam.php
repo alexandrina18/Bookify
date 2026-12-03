@@ -106,13 +106,13 @@ member_start('Detail Peminjaman', $user, 'katalog.php');
                 </div>
             </div>
 
-            <div class="form-grid" style="grid-template-columns:repeat(2,1fr);gap:14px;">
+            <div class="form-grid detail-student-grid">
                 <div>
                     <label style="margin-bottom:3px;font-size:11px;color:#64748b;">NAMA SISWA</label>
                     <div style="font-size:15px;font-weight:700;color:#0f172a;"><?= e($studentName) ?></div>
                 </div>
                 <div>
-                    <label style="margin-bottom:3px;font-size:11px;color:#64748b;">NIS / NO. INDUK</label>
+                    <label style="margin-bottom:3px;font-size:11px;color:#64748b;">NIM</label>
                     <div style="font-size:15px;font-weight:700;color:#0f172a;"><?= e($studentNis) ?></div>
                 </div>
                 <div>
@@ -137,11 +137,11 @@ member_start('Detail Peminjaman', $user, 'katalog.php');
 
         <form method="post" id="loan-confirm-form">
             <input type="hidden" name="book_id" value="<?= (int)$book['id'] ?>">
-            <div style="display:flex;align-items:center;gap:12px;margin-top:20px;">
-                <button type="submit" <?= ((int)$book['available'] < 1 ? 'disabled' : '') ?> class="btn btn-primary" style="padding:12px 24px;font-size:14px;">
+            <div class="detail-pinjam-actions">
+                <button type="submit" <?= ((int)$book['available'] < 1 ? 'disabled' : '') ?> class="btn btn-primary">
                     Konfirmasi Peminjaman Buku
                 </button>
-                <a href="<?= e(url('member/katalog.php')) ?>" class="button secondary btn btn-secondary" style="padding:12px 20px;">
+                <a href="<?= e(url('member/katalog.php')) ?>" class="button secondary btn btn-secondary">
                     Kembali ke Katalog
                 </a>
             </div>

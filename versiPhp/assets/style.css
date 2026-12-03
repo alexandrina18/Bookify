@@ -444,3 +444,141 @@ body:has(.login-wrap) .login-card button:hover{background:#60432e!important;tran
 
 /* Responsive adjustments */
 @media(max-width:720px){.btn{padding:8px 14px;font-size:12px!important}.btn-sm{padding:6px 10px;font-size:11px!important}.btn-lg{padding:10px 16px;font-size:13px!important}}
+
+/* Mobile profile access and attendance camera */
+.member-profile{min-width:0;color:#435168;text-decoration:none}
+.member-profile:hover{background:#f5f8fc}
+.member-profile .profile-avatar{overflow:hidden}
+.member-profile .profile-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.attendance-scanner{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:22px;align-items:start}
+.attendance-scanner h2,.attendance-demo-barcode h3{margin:0 0 8px;color:#493528}
+.attendance-scanner p{margin:0 0 14px;color:#806c56}
+#attendance-camera{display:block;width:100%;max-height:360px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#17202b}
+.attendance-scan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.attendance-scan-actions button:disabled{opacity:.55;cursor:not-allowed}
+.attendance-demo-barcode{display:grid;justify-items:start;gap:10px;padding:14px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px;color:#604832}
+.attendance-demo-barcode img{display:block;width:100%;height:auto;background:#fff}
+.attendance-demo-barcode small{color:#806c56}
+.attendance-scan-notification{margin:12px 0;padding:11px 14px;border:1px solid;border-radius:9px;font-weight:700}
+.attendance-scan-notification[hidden],.attendance-manual-entry[hidden]{display:none!important}
+.attendance-scan-notification.is-info{border-color:#b9d1f6;background:#edf4ff;color:#28538f}
+.attendance-scan-notification.is-success{border-color:#b8e8d4;background:#e8f7f0;color:#126d50}
+.attendance-scan-notification.is-error{border-color:#f1c4c8;background:#fff0f1;color:#a6313e}
+.attendance-manual-entry h2{margin:0 0 6px;color:#493528}
+.attendance-manual-entry p{margin:0 0 14px;color:#806c56}
+.loan-actions{display:flex;gap:6px;flex-wrap:wrap}
+.loan-actions a,.loan-actions button{max-width:100%;white-space:normal;text-align:center}
+.review-button,.fine-button,.renew-button,.payment-resume-button{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:0;border-radius:8px;background:#765238;color:#fffaf2;font-size:11px;font-weight:700}
+.review-button:hover,.fine-button:hover,.renew-button:hover,.payment-resume-button:hover{background:#60432e;color:#fff}
+@media(max-width:720px){
+  .navbar{gap:10px;padding:12px 14px}
+  .navbar .brand{font-size:17px}
+  .navbar .brand-logo{width:32px;height:32px}
+  .nav-links{gap:8px}
+  .nav-links>a.nav-login{display:inline-flex!important;padding:8px 10px;font-size:12px;white-space:nowrap}
+  .hero,.container{padding:42px 16px}
+  .hero{padding-top:52px}
+  .hero h1{font-size:clamp(34px,10vw,52px)}
+  .hero p{font-size:16px}
+  .stats,.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .search{width:100%;gap:8px}
+  .search input{min-width:0}
+  .login-wrap{padding:16px}
+  .login-card{padding:22px}
+  .member-menu-bottom{display:grid;gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid #edf0f5}
+  .member-settings{display:none}
+  .member-menu-bottom>a[href*="logout"]{min-height:34px;justify-content:center;background:#fff4f3;color:#b5474a}
+  .member-profile{display:flex;min-height:50px;margin:0;padding:8px 4px;border-top:1px solid #edf0f5}
+  .member-profile>span:nth-child(2){display:grid}
+  .member-profile b{max-width:230px}
+  .attendance-scanner{grid-template-columns:1fr}
+  .attendance-demo-barcode{width:100%}
+  .attendance-demo-barcode img{max-width:540px}
+  .member-main{min-width:0}
+}
+@media(max-width:430px){
+  .navbar .brand span{display:none}
+  .nav-links>a.nav-login{padding:7px 8px;font-size:11px}
+  .nav-links .button{padding:7px 9px;font-size:11px}
+  .stats,.dashboard-stats{gap:8px}
+  .stat,.card{padding:16px}
+  .search{flex-wrap:wrap}
+  .search input{flex:1 1 100%}
+  .search button{width:100%}
+  .member-profile b{max-width:190px}
+  .loan-actions a,.loan-actions button{flex:1 1 100%}
+}
+
+.member-mobile-menu{display:none}
+.detail-student-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.detail-pinjam-actions{display:flex;align-items:stretch;gap:12px;margin-top:20px}
+.detail-pinjam-actions .btn{min-height:44px;white-space:normal}
+.member-detail-backdrop{position:fixed;inset:0;z-index:40;background:#18243b80;animation:member-backdrop-in .2s ease-out}
+body:has(.member-app) .member-app.has-book-detail{grid-template-columns:230px minmax(0,1fr);overflow:visible}
+.member-app.has-book-detail .member-feature-panel{position:fixed;z-index:41;top:0;right:0;bottom:0;width:min(420px,100vw);min-height:100vh;overflow-y:auto;padding:52px 28px 28px;box-shadow:-14px 0 42px #17243b35;animation:member-detail-in .28s ease-out both}
+.member-detail-close{position:absolute;top:12px;right:16px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff3b;border-radius:50%;color:#fff;font:30px/1 Arial,sans-serif}
+.member-detail-close:hover{background:#ffffff20}
+@keyframes member-detail-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes member-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes member-detail-rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+@media(max-width:720px){
+  body:has(.member-app) .member-app.has-book-detail{grid-template-columns:1fr}
+  body:has(.member-app.has-book-detail){overflow:hidden}
+  body:has(.member-app.has-book-detail) .member-app.has-book-detail .member-feature-panel{
+    top:auto;right:0;bottom:0;left:0;width:100%;height:50vh;height:50dvh;min-height:0;max-height:70vh;
+    display:grid;grid-template-columns:88px minmax(0,1fr);
+    grid-template-areas:"label label" "cover genre" "cover title" "cover author" "cover rating" "stats stats" "description description" "button button";
+    align-content:start;align-items:center;gap:6px 12px;overflow-y:auto;overscroll-behavior:contain;
+    padding:42px 18px 16px;border-radius:18px 18px 0 0;
+    animation:member-detail-rise .28s ease-out both;
+  }
+  .member-app.has-book-detail .member-feature-panel .feature-label{grid-area:label;align-self:start}
+  .member-app.has-book-detail .member-feature-panel .feature-cover{grid-area:cover;width:88px;height:124px;margin:0;border-width:4px}
+  .member-app.has-book-detail .member-feature-panel .feature-genre{grid-area:genre;align-self:end}
+  .member-app.has-book-detail .member-feature-panel h2{grid-area:title;align-self:center;margin:0;font-size:17px}
+  .member-app.has-book-detail .member-feature-panel .feature-author{grid-area:author;margin:0}
+  .member-app.has-book-detail .member-feature-panel .feature-rating{grid-area:rating;margin:0;font-size:11px}
+  .member-app.has-book-detail .member-feature-panel .feature-stats{grid-area:stats;margin:4px 0}
+  .member-app.has-book-detail .member-feature-panel .feature-description{grid-area:description;margin:2px 0}
+  .member-app.has-book-detail .member-feature-panel .feature-button{grid-area:button;margin:0}
+  .member-detail-close{top:7px;right:auto;left:50%;width:48px;height:27px;transform:translateX(-50%);border-radius:99px;background:#ffffff1a;font-size:21px}
+  .member-sidebar{position:relative;z-index:30;flex-direction:row;align-items:center;justify-content:space-between;min-height:68px;padding:10px 16px}
+  .member-brand{padding:0;font-size:19px}
+  .member-menu,.member-menu-bottom{display:none!important}
+  .member-mobile-menu{position:relative;display:block;margin-left:auto}
+  .member-mobile-menu>summary{width:44px;height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid #dfd1bd;border-radius:10px;background:#fffaf2;cursor:pointer;list-style:none}
+  .member-mobile-menu>summary::-webkit-details-marker{display:none}
+  .member-mobile-menu>summary span{width:20px;height:2px;border-radius:2px;background:#604832}
+  .member-mobile-menu[open]>summary{background:#efe2ce}
+  .member-mobile-menu-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(310px,calc(100vw - 28px));max-height:calc(100vh - 92px);overflow-y:auto;display:none;padding:10px;border:1px solid #e8dcc9;border-radius:14px;background:#fffdf8;box-shadow:0 16px 38px #37281f2b}
+  .member-mobile-menu[open] .member-mobile-menu-panel{display:grid;gap:8px}
+  .member-mobile-menu-panel nav{display:grid;gap:4px}
+  .member-mobile-menu-panel nav a,.member-mobile-menu-account>a{min-height:42px;display:flex;align-items:center;padding:0 12px;border-radius:8px;color:#756455;font-size:14px}
+  .member-mobile-menu-panel nav a.selected{background:#6d4931;color:#fff}
+  .member-mobile-menu-account{display:grid;gap:4px;padding-top:8px;border-top:1px solid #e8dcc9}
+  .member-mobile-menu-account .member-settings{display:block!important}
+  .member-mobile-menu-account .member-settings summary{min-height:42px}
+  .member-mobile-menu-account .member-settings>a{display:flex}
+  .member-mobile-menu-account .member-mobile-logout{background:#fff1ef;color:#a5473f}
+  .member-mobile-menu-account .member-profile{display:flex;min-width:0;min-height:56px;margin:0;padding:8px 4px;border-top:1px solid #e8dcc9}
+  .member-mobile-menu-account .member-profile b{max-width:210px}
+  .detail-student-grid{grid-template-columns:1fr}
+  .detail-pinjam-actions{flex-direction:column;gap:10px}
+  .detail-pinjam-actions>*{width:100%;min-height:48px;white-space:normal;text-align:center}
+}
+
+@media(max-width:640px){
+  .member-table-wrap{overflow:visible}
+  .member-table-wrap table{width:100%;min-width:0!important;border-collapse:separate;border-spacing:0;background:transparent}
+  .member-table-wrap thead{display:none}
+  .member-table-wrap tbody{display:grid;gap:10px}
+  .member-table-wrap tbody tr{display:block;padding:7px 12px;border:1px solid #ebe1d4;border-radius:10px;background:#fffdf8}
+  .member-table-wrap tbody td{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr);gap:10px;padding:9px 0;border:0;border-bottom:1px solid #f0e9df;text-align:right;overflow-wrap:anywhere;color:#665541}
+  .member-table-wrap tbody td::before{content:attr(data-label);font-size:11px;font-weight:700;color:#806d59;text-align:left}
+  .member-table-wrap tbody td:last-child{border-bottom:0}
+  .member-table-wrap tbody td[colspan]{display:block;text-align:left}
+  .member-table-wrap tbody td[colspan]::before{display:none}
+  .loan-actions{display:grid;grid-template-columns:1fr;gap:7px}
+  .loan-actions a,.loan-actions button{width:100%;min-height:38px;white-space:normal}
+}

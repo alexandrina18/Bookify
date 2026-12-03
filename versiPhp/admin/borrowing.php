@@ -100,7 +100,7 @@ admin_heading('Peminjaman Buku', 'Pilih nama siswa, alamat dan identitas akan ot
     <form method="post" id="adminBorrowForm">
         <div class="form-grid">
             <div class="form-row">
-                <label>Nama Siswa / NIS</label>
+                <label>Nama Siswa / NIM</label>
                 <select name="member_id" id="studentSelect" required onchange="detectStudentInfo()">
                     <option value="">-- Pilih Siswa SMA GLITZ --</option>
                     <?php foreach ($members as $m): ?>
@@ -110,7 +110,7 @@ admin_heading('Peminjaman Buku', 'Pilih nama siswa, alamat dan identitas akan ot
                             data-kelas="<?= e($m['kelas'] ?? 'Siswa') ?>"
                             data-address="<?= e($m['address'] ?? 'Alamat terdaftar di database') ?>"
                             data-phone="<?= e($m['phone'] ?? '-') ?>">
-                            <?= e($m['name']) ?> · Kelas: <?= e($m['kelas'] ?? '-') ?> (NIS: <?= e($m['nis'] ?? $m['member_id']) ?>)
+                            <?= e($m['name']) ?> · Kelas: <?= e($m['kelas'] ?? '-') ?> (NIM: <?= e($m['nis'] ?? $m['member_id']) ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -140,7 +140,7 @@ admin_heading('Peminjaman Buku', 'Pilih nama siswa, alamat dan identitas akan ot
                     <strong id="detName" style="color:#0f172a;font-size:14px;">-</strong>
                 </div>
                 <div>
-                    <span style="color:#64748b;font-size:11px;display:block;">NIS &amp; KELAS</span>
+                    <span style="color:#64748b;font-size:11px;display:block;">NIM &amp; KELAS</span>
                     <span id="detNisKelas" style="color:#2563eb;font-weight:700;">-</span>
                 </div>
                 <div>
@@ -167,7 +167,7 @@ function detectStudentInfo() {
         return;
     }
     document.getElementById('detName').textContent = opt.getAttribute('data-name') || '-';
-    document.getElementById('detNisKelas').textContent = 'NIS: ' + (opt.getAttribute('data-nis') || '-') + ' · Kelas: ' + (opt.getAttribute('data-kelas') || '-');
+    document.getElementById('detNisKelas').textContent = 'NIM: ' + (opt.getAttribute('data-nis') || '-') + ' · Kelas: ' + (opt.getAttribute('data-kelas') || '-');
     document.getElementById('detPhone').textContent = opt.getAttribute('data-phone') || '-';
     box.style.display = 'block';
 }
@@ -190,7 +190,7 @@ function detectStudentInfo() {
             <tr>
                 <td>
                     <b><?= e($request['name']) ?></b>
-                    <br><small><?= e($request['kelas'] ?? '-') ?> · NIS: <?= e($request['nis'] ?? $request['member_id']) ?></small>
+                    <br><small><?= e($request['kelas'] ?? '-') ?> · NIM: <?= e($request['nis'] ?? $request['member_id']) ?></small>
                 </td>
                 <td>
                     <b><?= e($request['title']) ?></b>
@@ -211,7 +211,7 @@ function detectStudentInfo() {
 <?php endif; ?>
 
 <form class="card admin-id-search" method="get" style="display:flex;gap:10px;margin-bottom:20px;">
-    <input name="member_id" value="<?= e($filterMember) ?>" placeholder="Cari nama siswa / NIS...">
+    <input name="member_id" value="<?= e($filterMember) ?>" placeholder="Cari nama siswa / NIM...">
     <input name="book_id" value="<?= e($filterBook) ?>" placeholder="Cari judul / ID buku...">
     <button type="submit" class="btn btn-primary">Cari</button>
     <a class="button secondary btn btn-secondary" href="<?= e(url('admin/borrowing.php')) ?>">Reset</a>
@@ -235,7 +235,7 @@ function detectStudentInfo() {
             <tr>
                 <td>
                     <b><?= e($row['name']) ?></b>
-                    <br><small class="muted"><?= e($row['kelas'] ?? '-') ?> · NIS: <?= e($row['nis'] ?? $row['member_id']) ?></small>
+                    <br><small class="muted"><?= e($row['kelas'] ?? '-') ?> · NIM: <?= e($row['nis'] ?? $row['member_id']) ?></small>
                 </td>
                 <td style="max-width:220px;font-size:12px;color:var(--muted);">
                     <?= e($row['address'] ?? ($row['delivery_address'] ?? '-')) ?>

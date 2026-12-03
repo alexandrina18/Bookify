@@ -21,7 +21,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $method=$_POST['payment_method']??'';
         $bank=$_POST['bank']??'';
         $paidAt=(new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
-        execute("UPDATE borrowings SET payment_method=?,paid_at=?,status='in_transit' WHERE id=? AND user_id=? AND status='awaiting_payment'",[$method,$paidAt,$id,$user['id']]);
+        $estimatedDelivery=(new DateTimeImmutable('now'))->modify('+2 days')->format('Y-m-d H:i:s');
+        $receiptNo='GL'.date('ymdHis').strtoupper(bin2hex(random_bytes(2)));
+        execute("UPDATE borrowings SET payment_method=?,paid_at=?,estimated_delivery=?,receipt_no=?,status='in_transit' WHERE id=? AND user_id=? AND status='awaiting_payment'",[$method,$paidAt,$estimatedDelivery,$receiptNo,$id,$user['id']]);
         flash('Pembayaran simulasi berhasil. Paket sedang disiapkan.');
         redirect('member/pelacakan.php?id='.$id);
     }

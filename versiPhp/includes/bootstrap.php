@@ -171,7 +171,7 @@ SQL);
     $seedMigration=$db->prepare('SELECT 1 FROM app_migrations WHERE name=?');
     $seedMigration->execute(['member_mbr001_ongoing_loan_v1']);
     if(!$seedMigration->fetchColumn()){
-        $member=$db->query("SELECT id FROM users WHERE member_id='MBR001' AND role='member'")->fetchColumn();
+        $member=$db->query("SELECT id FROM users WHERE nis='20241001' AND role='member'")->fetchColumn();
         if($member && !(int)$db->query("SELECT COUNT(*) FROM borrowings WHERE user_id=".(int)$member." AND status='active'")->fetchColumn()){
             $book=$db->query("SELECT id,available FROM books WHERE book_id='BK004'")->fetch();
             if($book && (int)$book['available']>0){
@@ -187,7 +187,7 @@ SQL);
     $hideExample=$db->prepare('SELECT 1 FROM app_migrations WHERE name=?');
     $hideExample->execute(['hide_mbr001_bk004_history_v1']);
     if(!$hideExample->fetchColumn()){
-        $db->exec("UPDATE borrowings SET history_visible=0 WHERE id=(SELECT br.id FROM borrowings br JOIN users u ON u.id=br.user_id JOIN books b ON b.id=br.book_id WHERE u.member_id='MBR001' AND b.book_id='BK004' AND br.status='active' AND br.fulfillment_method='pickup' ORDER BY br.id DESC LIMIT 1)");
+        $db->exec("UPDATE borrowings SET history_visible=0 WHERE id=(SELECT br.id FROM borrowings br JOIN users u ON u.id=br.user_id JOIN books b ON b.id=br.book_id WHERE u.nis='20241001' AND b.book_id='BK004' AND br.status='active' AND br.fulfillment_method='pickup' ORDER BY br.id DESC LIMIT 1)");
         $db->prepare('INSERT OR IGNORE INTO app_migrations(name) VALUES(?)')->execute(['hide_mbr001_bk004_history_v1']);
     }
 
@@ -197,32 +197,115 @@ SQL);
         $db->exec("UPDATE users SET name='Petugas Perpustakaan SMA GLITZ', email='admin@smaglitz.sch.id', address='Perpustakaan SMA GLITZ, Jl. Glitz No. 1, Semarang' WHERE member_id='ADMIN001'");
 
         $students = [
-            ['MBR001', '20241001', 'Jolanda Aurelia Susanto', 'XII MIPA 1', 'jolanda@smaglitz.sch.id', '081122334455', 'female', 'Jl. Merdeka No. 15, Semarang', '3374012345670001'],
-            ['MBR002', '20241002', 'Theodora Trixie Sundari', 'XII IPS 1', 'theodora@smaglitz.sch.id', '082233445566', 'female', 'Jl. Pahlawan No. 28, Semarang', '3374012345670002'],
-            ['MBR003', '20241003', 'Alexandrina Immanuela Sahar', 'XII IPS 2', 'alexandrina@smaglitz.sch.id', '083344556677', 'female', 'Jl. Pemuda No. 102, Semarang', '3374012345670003'],
-            ['MBR004', '20241004', 'Bonifasius Frith Farandy', 'XI MIPA 2', 'bonifasius@smaglitz.sch.id', '084455667788', 'male', 'Jl. Diponegoro No. 44, Semarang', '3374012345670004'],
-            ['MBR005', '20241005', 'Thomas Nova Wibisono', 'XI IPS 1', 'thomas@smaglitz.sch.id', '085566778899', 'male', 'Jl. Sudirman No. 89, Semarang', '3374012345670005'],
-            ['MBR006', '20251006', 'Aditiya Pratama', 'X-A', 'aditiya@smaglitz.sch.id', '081234567801', 'male', 'Jl. Gajah Mada No. 17, Semarang', '3374012345670006'],
-            ['MBR007', '20251007', 'Clarissa Putri Anindya', 'X-B', 'clarissa@smaglitz.sch.id', '081234567802', 'female', 'Jl. Pandanaran No. 56, Semarang', '3374012345670007'],
-            ['MBR008', '20241008', 'Dimas Arya Wicaksana', 'XI MIPA 3', 'dimas@smaglitz.sch.id', '081234567803', 'male', 'Jl. Erlangga Tengah No. 9, Semarang', '3374012345670008'],
-            ['MBR009', '20231009', 'Felicia Evelyn Hartanto', 'XII MIPA 2', 'felicia@smaglitz.sch.id', '081234567804', 'female', 'Jl. Sumbing No. 14, Semarang', '3374012345670009'],
-            ['MBR010', '20251010', 'Kevin Jonathan Kusumo', 'X-C', 'kevin@smaglitz.sch.id', '081234567805', 'male', 'Jl. Siranda No. 3, Semarang', '3374012345670010'],
+            ['20241001', '20241001', 'Jolanda Aurelia Susanto', 'XII MIPA 1', 'jolanda@smaglitz.sch.id', '081122334455', 'female', 'Jl. Merdeka No. 15, Semarang', '3374012345670001'],
+            ['20241002', '20241002', 'Theodora Trixie Sundari', 'XII IPS 1', 'theodora@smaglitz.sch.id', '082233445566', 'female', 'Jl. Pahlawan No. 28, Semarang', '3374012345670002'],
+            ['20241003', '20241003', 'Alexandrina Immanuela Sahar', 'XII IPS 2', 'alexandrina@smaglitz.sch.id', '083344556677', 'female', 'Jl. Pemuda No. 102, Semarang', '3374012345670003'],
+            ['20241004', '20241004', 'Bonifasius Frith Farandy', 'XI MIPA 2', 'bonifasius@smaglitz.sch.id', '084455667788', 'male', 'Jl. Diponegoro No. 44, Semarang', '3374012345670004'],
+            ['20241005', '20241005', 'Thomas Nova Wibisono', 'XI IPS 1', 'thomas@smaglitz.sch.id', '085566778899', 'male', 'Jl. Sudirman No. 89, Semarang', '3374012345670005'],
+            ['20251006', '20251006', 'Aditiya Pratama', 'X-A', 'aditiya@smaglitz.sch.id', '081234567801', 'male', 'Jl. Gajah Mada No. 17, Semarang', '3374012345670006'],
+            ['20251007', '20251007', 'Clarissa Putri Anindya', 'X-B', 'clarissa@smaglitz.sch.id', '081234567802', 'female', 'Jl. Pandanaran No. 56, Semarang', '3374012345670007'],
+            ['20241008', '20241008', 'Dimas Arya Wicaksana', 'XI MIPA 3', 'dimas@smaglitz.sch.id', '081234567803', 'male', 'Jl. Erlangga Tengah No. 9, Semarang', '3374012345670008'],
+            ['20231009', '20231009', 'Felicia Evelyn Hartanto', 'XII MIPA 2', 'felicia@smaglitz.sch.id', '081234567804', 'female', 'Jl. Sumbing No. 14, Semarang', '3374012345670009'],
+            ['20251010', '20251010', 'Kevin Jonathan Kusumo', 'X-C', 'kevin@smaglitz.sch.id', '081234567805', 'male', 'Jl. Siranda No. 3, Semarang', '3374012345670010'],
         ];
 
         $passHash = password_hash('member123', PASSWORD_DEFAULT);
-        $checkStmt = $db->prepare('SELECT id FROM users WHERE member_id=?');
-        $updateStmt = $db->prepare('UPDATE users SET nis=?, name=?, kelas=?, email=?, phone=?, gender=?, address=?, nik=?, role="member", status="active" WHERE member_id=?');
+        $checkStmt = $db->prepare('SELECT id FROM users WHERE member_id=? OR nis=?');
+        $updateStmt = $db->prepare('UPDATE users SET member_id=?,nis=?, name=?, kelas=?, email=?, phone=?, gender=?, address=?, nik=?, role="member", status="active" WHERE id=?');
         $insertStmt = $db->prepare('INSERT INTO users (member_id, nis, name, kelas, email, phone, gender, address, nik, password, role, status) VALUES (?,?,?,?,?,?,?,?,?,?,"member","active")');
 
         foreach ($students as [$memberId, $nis, $name, $kelas, $email, $phone, $gender, $address, $nik]) {
-            $checkStmt->execute([$memberId]);
-            if ($checkStmt->fetchColumn()) {
-                $updateStmt->execute([$nis, $name, $kelas, $email, $phone, $gender, $address, $nik, $memberId]);
+            $checkStmt->execute([$memberId, $nis]);
+            $existingId = $checkStmt->fetchColumn();
+            if ($existingId) {
+                $updateStmt->execute([$memberId, $nis, $name, $kelas, $email, $phone, $gender, $address, $nik, $existingId]);
             } else {
                 $insertStmt->execute([$memberId, $nis, $name, $kelas, $email, $phone, $gender, $address, $nik, $passHash]);
             }
         }
         $db->prepare('INSERT OR IGNORE INTO app_migrations(name) VALUES(?)')->execute(['sma_glitz_dummy_data_v2']);
+    }
+
+    $nimMigration = $db->prepare('SELECT 1 FROM app_migrations WHERE name=?');
+    $nimMigration->execute(['member_ids_use_nim_v1']);
+    if (!$nimMigration->fetchColumn()) {
+        $duplicateNim = $db->query("SELECT nis FROM users WHERE role='member' AND nis IS NOT NULL AND trim(nis)<>'' GROUP BY nis HAVING COUNT(*)>1 LIMIT 1")->fetchColumn();
+        if ($duplicateNim !== false) {
+            throw new RuntimeException('NIM duplikat ditemukan; NIM tidak dapat dimigrasikan.');
+        }
+        $db->beginTransaction();
+        try {
+            $db->exec("UPDATE users SET member_id='__NIM_MIGRATION__' || id WHERE role='member' AND nis IS NOT NULL AND trim(nis)<>'' AND member_id<>nis");
+            $db->exec("UPDATE users SET member_id=nis WHERE role='member' AND nis IS NOT NULL AND trim(nis)<>''");
+            $db->prepare('INSERT INTO app_migrations(name) VALUES(?)')->execute(['member_ids_use_nim_v1']);
+            $db->commit();
+        } catch (Throwable $error) {
+            $db->rollBack();
+            throw $error;
+        }
+    }
+
+    $demoMigration = $db->prepare('SELECT 1 FROM app_migrations WHERE name=?');
+    $demoMigration->execute(['presentation_demo_flows_v1']);
+    if (!$demoMigration->fetchColumn()) {
+        $member = $db->query("SELECT id,address FROM users WHERE nis='20241001' AND role='member'")->fetch();
+        if ($member) {
+            $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
+            $demos = [
+                ['BK004', 'active', 'pickup', 28, null],
+                ['BK006', 'active', 'pickup', 7, null],
+                ['BK008', 'awaiting_payment', 'delivery', 7, 30],
+            ];
+            $insertDemo = $db->prepare('INSERT INTO borrowings(user_id,book_id,borrowed_at,due_date,status,fulfillment_method,delivery_address,shipping_fee,payment_deadline) VALUES(?,?,?,?,?,?,?,?,?)');
+            $reserveBook = $db->prepare('UPDATE books SET available=available-1 WHERE id=? AND available>0');
+            foreach ($demos as [$bookCode, $status, $method, $loanDays, $paymentDays]) {
+                $book = $db->prepare('SELECT id FROM books WHERE book_id=?');
+                $book->execute([$bookCode]);
+                $bookId = $book->fetchColumn();
+                if (!$bookId) { continue; }
+                $reserveBook->execute([(int)$bookId]);
+                if ($reserveBook->rowCount() !== 1) { continue; }
+                $insertDemo->execute([
+                    (int)$member['id'],
+                    (int)$bookId,
+                    $now->format('Y-m-d H:i:s'),
+                    $now->modify('+' . $loanDays . ' days')->setTime(17, 0)->format('Y-m-d H:i:s'),
+                    $status,
+                    $method,
+                    $member['address'],
+                    $method === 'delivery' ? 15000 : 0,
+                    $paymentDays === null ? null : $now->modify('+' . $paymentDays . ' days')->format('Y-m-d H:i:s'),
+                ]);
+            }
+            $demoCheckIn = $now->modify('-1 day');
+            $demoCheckOut = $demoCheckIn->modify('+1 hour');
+            $insertAttendance = $db->prepare('INSERT INTO attendances(user_id,check_in,check_out,duration) VALUES(?,?,?,60)');
+            $insertAttendance->execute([(int)$member['id'],$demoCheckIn->format('Y-m-d H:i:s'),$demoCheckOut->format('Y-m-d H:i:s')]);
+        }
+        $db->prepare('INSERT OR IGNORE INTO app_migrations(name) VALUES(?)')->execute(['presentation_demo_flows_v1']);
+    }
+
+    $returnedReviewMigration = $db->prepare('SELECT 1 FROM app_migrations WHERE name=?');
+    $returnedReviewMigration->execute(['presentation_returned_review_loan_v1']);
+    if (!$returnedReviewMigration->fetchColumn()) {
+        $member = $db->query("SELECT id FROM users WHERE nis='20241001' AND role='member'")->fetchColumn();
+        $book = $db->query("SELECT id FROM books WHERE book_id='BK011'")->fetchColumn();
+        if ($member && $book) {
+            $hasReturnedLoan = $db->prepare("SELECT 1 FROM borrowings WHERE user_id=? AND status='returned' AND history_visible=1 LIMIT 1");
+            $hasReturnedLoan->execute([(int)$member]);
+            if (!$hasReturnedLoan->fetchColumn()) {
+                $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
+                $insertReturnedLoan = $db->prepare("INSERT INTO borrowings(user_id,book_id,borrowed_at,due_date,returned_at,status,fulfillment_method) VALUES(?,?,?,?,?,'returned','pickup')");
+                $insertReturnedLoan->execute([
+                    (int)$member,
+                    (int)$book,
+                    $now->modify('-7 days')->format('Y-m-d H:i:s'),
+                    $now->format('Y-m-d H:i:s'),
+                    $now->format('Y-m-d H:i:s'),
+                ]);
+            }
+        }
+        $db->prepare('INSERT OR IGNORE INTO app_migrations(name) VALUES(?)')->execute(['presentation_returned_review_loan_v1']);
     }
 
     $coversMigration = $db->prepare('SELECT 1 FROM app_migrations WHERE name=?');
@@ -258,16 +341,16 @@ function seed_database(PDO $db): void
         $insertUser->execute(['ADMIN001', null, 'Petugas Perpustakaan SMA GLITZ', null, 'admin@smaglitz.sch.id', '081234567890', 'male', 'Perpustakaan SMA GLITZ, Jl. Glitz No. 1, Semarang', password_hash('admin123', PASSWORD_DEFAULT), 'admin', 'active', '3374010101800001']);
         $passHash = password_hash('member123', PASSWORD_DEFAULT);
         foreach ([
-            ['MBR001', '20241001', 'Jolanda Aurelia Susanto', 'XII MIPA 1', 'jolanda@smaglitz.sch.id', '081122334455', 'female', 'Jl. Merdeka No. 15, Semarang', '3374012345670001'],
-            ['MBR002', '20241002', 'Theodora Trixie Sundari', 'XII IPS 1', 'theodora@smaglitz.sch.id', '082233445566', 'female', 'Jl. Pahlawan No. 28, Semarang', '3374012345670002'],
-            ['MBR003', '20241003', 'Alexandrina Immanuela Sahar', 'XII IPS 2', 'alexandrina@smaglitz.sch.id', '083344556677', 'female', 'Jl. Pemuda No. 102, Semarang', '3374012345670003'],
-            ['MBR004', '20241004', 'Bonifasius Frith Farandy', 'XI MIPA 2', 'bonifasius@smaglitz.sch.id', '084455667788', 'male', 'Jl. Diponegoro No. 44, Semarang', '3374012345670004'],
-            ['MBR005', '20241005', 'Thomas Nova Wibisono', 'XI IPS 1', 'thomas@smaglitz.sch.id', '085566778899', 'male', 'Jl. Sudirman No. 89, Semarang', '3374012345670005'],
-            ['MBR006', '20251006', 'Aditiya Pratama', 'X-A', 'aditiya@smaglitz.sch.id', '081234567801', 'male', 'Jl. Gajah Mada No. 17, Semarang', '3374012345670006'],
-            ['MBR007', '20251007', 'Clarissa Putri Anindya', 'X-B', 'clarissa@smaglitz.sch.id', '081234567802', 'female', 'Jl. Pandanaran No. 56, Semarang', '3374012345670007'],
-            ['MBR008', '20241008', 'Dimas Arya Wicaksana', 'XI MIPA 3', 'dimas@smaglitz.sch.id', '081234567803', 'male', 'Jl. Erlangga Tengah No. 9, Semarang', '3374012345670008'],
-            ['MBR009', '20231009', 'Felicia Evelyn Hartanto', 'XII MIPA 2', 'felicia@smaglitz.sch.id', '081234567804', 'female', 'Jl. Sumbing No. 14, Semarang', '3374012345670009'],
-            ['MBR010', '20251010', 'Kevin Jonathan Kusumo', 'X-C', 'kevin@smaglitz.sch.id', '081234567805', 'male', 'Jl. Siranda No. 3, Semarang', '3374012345670010'],
+            ['20241001', '20241001', 'Jolanda Aurelia Susanto', 'XII MIPA 1', 'jolanda@smaglitz.sch.id', '081122334455', 'female', 'Jl. Merdeka No. 15, Semarang', '3374012345670001'],
+            ['20241002', '20241002', 'Theodora Trixie Sundari', 'XII IPS 1', 'theodora@smaglitz.sch.id', '082233445566', 'female', 'Jl. Pahlawan No. 28, Semarang', '3374012345670002'],
+            ['20241003', '20241003', 'Alexandrina Immanuela Sahar', 'XII IPS 2', 'alexandrina@smaglitz.sch.id', '083344556677', 'female', 'Jl. Pemuda No. 102, Semarang', '3374012345670003'],
+            ['20241004', '20241004', 'Bonifasius Frith Farandy', 'XI MIPA 2', 'bonifasius@smaglitz.sch.id', '084455667788', 'male', 'Jl. Diponegoro No. 44, Semarang', '3374012345670004'],
+            ['20241005', '20241005', 'Thomas Nova Wibisono', 'XI IPS 1', 'thomas@smaglitz.sch.id', '085566778899', 'male', 'Jl. Sudirman No. 89, Semarang', '3374012345670005'],
+            ['20251006', '20251006', 'Aditiya Pratama', 'X-A', 'aditiya@smaglitz.sch.id', '081234567801', 'male', 'Jl. Gajah Mada No. 17, Semarang', '3374012345670006'],
+            ['20251007', '20251007', 'Clarissa Putri Anindya', 'X-B', 'clarissa@smaglitz.sch.id', '081234567802', 'female', 'Jl. Pandanaran No. 56, Semarang', '3374012345670007'],
+            ['20241008', '20241008', 'Dimas Arya Wicaksana', 'XI MIPA 3', 'dimas@smaglitz.sch.id', '081234567803', 'male', 'Jl. Erlangga Tengah No. 9, Semarang', '3374012345670008'],
+            ['20231009', '20231009', 'Felicia Evelyn Hartanto', 'XII MIPA 2', 'felicia@smaglitz.sch.id', '081234567804', 'female', 'Jl. Sumbing No. 14, Semarang', '3374012345670009'],
+            ['20251010', '20251010', 'Kevin Jonathan Kusumo', 'X-C', 'kevin@smaglitz.sch.id', '081234567805', 'male', 'Jl. Siranda No. 3, Semarang', '3374012345670010'],
         ] as [$mId, $nis, $name, $kelas, $email, $phone, $gender, $addr, $nik]) {
             $insertUser->execute([$mId, $nis, $name, $kelas, $email, $phone, $gender, $addr, $passHash, 'member', 'active', $nik]);
         }

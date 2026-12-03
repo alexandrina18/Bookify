@@ -52,11 +52,11 @@ member_start('Informasi Denda', $user, 'peminjaman.php');
             <tbody>
                 <?php foreach ($fines as $fine): ?>
                     <tr>
-                        <td><?= e($fine['title'] ?? '—') ?> <small><?= e($fine['book_id'] ?? '') ?></small></td>
-                        <td><?= (int)$fine['days_late'] ?></td>
-                        <td><?= rupiah((int)$fine['amount']) ?></td>
-                        <td><?= status_badge($fine['status']) ?></td>
-                        <td><?= date_id($fine['created_at']) ?></td>
+                        <td data-label="Buku"><?= e($fine['title'] ?? '—') ?> <small><?= e($fine['book_id'] ?? '') ?></small></td>
+                        <td data-label="Hari terlambat"><?= (int)$fine['days_late'] ?></td>
+                        <td data-label="Jumlah"><?= rupiah((int)$fine['amount']) ?></td>
+                        <td data-label="Status"><?= status_badge($fine['status']) ?></td>
+                        <td data-label="Tanggal"><?= date_id($fine['created_at']) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if (!$fines): ?>
