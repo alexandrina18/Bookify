@@ -104,7 +104,7 @@ body:has(.member-app){background:#e8dfd1;color:#37281f;font-family:Georgia,"Time
 .member-app:has(.member-feature-panel){grid-template-columns:230px minmax(0,1fr) 270px}
 .member-identity{display:flex;align-items:center;gap:18px;padding:20px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px;color:#463428}
 .member-identity p{margin:6px 0 0;color:#806c56}.member-barcode{margin-left:auto;text-align:center;color:#604832;font:12px Arial,sans-serif}
-.member-barcode span{display:block;width:190px;height:48px;background:repeating-linear-gradient(90deg,#33251b 0 2px,transparent 2px 4px,#33251b 4px 5px,transparent 5px 8px,#33251b 8px 12px,transparent 12px 14px);background-color:#fffaf2;border:5px solid #fffaf2}
+.member-barcode-image{display:block;width:100%;height:auto;background:#fffaf2;border:5px solid #fffaf2}
 .member-notice-card{margin:12px 0;padding:14px 16px;background:#f8f0e3;border:1px solid #ead9bd;border-radius:11px;color:#604832}.member-notice-card p{margin:6px 0 0}
 .member-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 18px;padding:14px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px}
 .member-filters input,.member-filters select,.member-form input,.member-form select,.member-form textarea,.member-section>select{width:100%;min-width:0;padding:10px 12px;border:1px solid #dfd1bd;border-radius:8px;background:#fffdf9;color:#443428;font:inherit}
@@ -119,7 +119,7 @@ body:has(.member-app){background:#e8dfd1;color:#37281f;font-family:Georgia,"Time
 body:has(.member-app) .member-app{grid-template-columns:230px minmax(0,1fr)}
 body:has(.member-app) .member-app.has-book-detail{grid-template-columns:230px minmax(0,1fr) 300px}
 body:has(.member-app) .member-app.has-book-detail .member-feature-panel{grid-column:auto;min-height:100%;}
-.member-identity>.member-barcode{flex:0 0 190px;margin-left:auto;align-self:center}
+.member-identity>.member-barcode{flex:0 0 260px;margin-left:auto;align-self:center}
 .member-identity .profile-photo-form{width:auto;align-items:center}
 .member-identity .profile-photo-form input{width:auto;max-width:250px;padding:7px;background:#fffdf9}
 .member-identity .profile-photo-form button{flex:none}
@@ -133,7 +133,7 @@ body:has(.member-app) .member-app.has-book-detail .member-feature-panel{grid-col
 .loan-actions .fine-button{background:#765238;color:#fffaf2}.loan-actions .fine-button:hover{background:#60432e;color:#fffaf2}.loan-actions .renew-disabled,.loan-actions .renew-disabled:disabled{background:#ddd8d1;color:#898176;cursor:not-allowed;opacity:1}.payment-resume-button,.member-table-wrap a[href*="pembayaran.php"]{background:#765238;color:#fffaf2}.payment-resume-button:hover,.member-table-wrap a[href*="pembayaran.php"]:hover{background:#60432e;color:#fffaf2}
 .member-table-wrap a[href*="pelacakan.php"]{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:8px;background:#765238;color:#fffaf2;font:700 12px Georgia,"Times New Roman",serif;white-space:nowrap}.member-table-wrap a[href*="pelacakan.php"]:hover{background:#60432e;color:#fffaf2}
 .fine-rule-list,.cs-contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.fine-rule-list article,.cs-contact-grid article{padding:15px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:10px;color:#604832}.fine-rule-list p,.cs-contact-grid p{margin:7px 0 0;color:#806c56}.faq-list details{padding:13px 2px;border-bottom:1px solid #ebe1d4;color:#604832}.faq-list summary{cursor:pointer;font-weight:700}.faq-list p{margin:8px 0 0;color:#806c56}
-.profile-card{display:grid;grid-template-columns:72px minmax(0,1fr) 200px;align-items:center;gap:18px;padding:18px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px}.profile-photo{width:68px;height:68px;font-size:24px}.profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}.profile-fields p{display:grid;gap:3px;margin:0;color:#604832;overflow-wrap:anywhere}.profile-fields small{color:#927e68}.profile-barcode{margin:0}.profile-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}.profile-editor summary{cursor:pointer;list-style:none}.profile-editor summary::-webkit-details-marker{display:none}.profile-editor[open]{flex:1 1 100%;padding:14px;background:#fffaf2;border:1px solid #e8dcc9;border-radius:10px}.profile-editor .member-form{margin-top:12px}
+.profile-card{display:grid;grid-template-columns:72px minmax(0,1fr) 260px;align-items:center;gap:18px;padding:18px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px}.profile-photo{width:68px;height:68px;font-size:24px}.profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}.profile-fields p{display:grid;gap:3px;margin:0;color:#604832;overflow-wrap:anywhere}.profile-fields small{color:#927e68}.profile-barcode{margin:0}.profile-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}.profile-editor summary{cursor:pointer;list-style:none}.profile-editor summary::-webkit-details-marker{display:none}.profile-editor[open]{flex:1 1 100%;padding:14px;background:#fffaf2;border:1px solid #e8dcc9;border-radius:10px}.profile-editor .member-form{margin-top:12px}
 @media(max-width:760px){.fine-rule-list,.cs-contact-grid{grid-template-columns:1fr}.profile-card{grid-template-columns:64px minmax(0,1fr)}.profile-card .profile-barcode{grid-column:1/-1;justify-self:start}.profile-fields{grid-template-columns:1fr}}
 .member-section .extension-success{margin-bottom:0}.extension-history-actions{margin-top:16px}
 .member-app{background:#faf7f0;border-color:#f4eee3;box-shadow:0 18px 55px #503c281c}
@@ -366,7 +366,7 @@ body:has(.admin-main) .sidebar .brand-logo{width:42px;height:42px;padding:4px;ba
 .member-app:has(.member-feature-panel){grid-template-columns:230px minmax(0,1fr) 270px}
 .member-identity{display:flex;align-items:center;gap:18px;padding:20px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px;color:#463428}
 .member-identity p{margin:6px 0 0;color:#806c56}.member-barcode{margin-left:auto;text-align:center;color:#604832;font:12px Arial,sans-serif}
-.member-barcode span{display:block;width:190px;height:48px;background:repeating-linear-gradient(90deg,#33251b 0 2px,transparent 2px 4px,#33251b 4px 5px,transparent 5px 8px,#33251b 8px 12px,transparent 12px 14px);background-color:#fffaf2;border:5px solid #fffaf2}
+.member-barcode-image{display:block;width:100%;height:auto;background:#fffaf2;border:5px solid #fffaf2}
 .member-notice-card{margin:12px 0;padding:14px 16px;background:#f8f0e3;border:1px solid #ead9bd;border-radius:11px;color:#604832}.member-notice-card p{margin:6px 0 0}
 .member-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 18px;padding:14px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px}
 .member-filters input,.member-filters select,.member-form input,.member-form select,.member-form textarea,.member-section>select{width:100%;min-width:0;padding:10px 12px;border:1px solid #dfd1bd;border-radius:8px;background:#fffdf9;color:#443428;font:inherit}
@@ -450,15 +450,12 @@ body:has(.login-wrap) .login-card button:hover{background:#60432e!important;tran
 .member-profile:hover{background:#f5f8fc}
 .member-profile .profile-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;overflow:hidden}
 .member-profile .profile-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.attendance-scanner{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:22px;align-items:start}
-.attendance-scanner h2,.attendance-demo-barcode h3{margin:0 0 8px;color:#493528}
+.attendance-scanner{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+.attendance-scanner h2{margin:0 0 8px;color:#493528}
 .attendance-scanner p{margin:0 0 14px;color:#806c56}
 #attendance-camera{display:block;width:100%;max-height:360px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#17202b}
 .attendance-scan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .attendance-scan-actions button:disabled{opacity:.55;cursor:not-allowed}
-.attendance-demo-barcode{display:grid;justify-items:start;gap:10px;padding:14px;background:#f7f0e5;border:1px solid #e8dcc9;border-radius:12px;color:#604832}
-.attendance-demo-barcode img{display:block;width:100%;height:auto;background:#fff}
-.attendance-demo-barcode small{color:#806c56}
 .attendance-scan-notification{margin:12px 0;padding:11px 14px;border:1px solid;border-radius:9px;font-weight:700}
 .attendance-scan-notification[hidden],.attendance-manual-entry[hidden]{display:none!important}
 .attendance-scan-notification.is-info{border-color:#b9d1f6;background:#edf4ff;color:#28538f}
@@ -491,9 +488,6 @@ body:has(.login-wrap) .login-card button:hover{background:#60432e!important;tran
   .member-profile{display:flex;min-height:50px;margin:0;padding:8px 4px;border-top:1px solid #edf0f5}
   .member-profile>span:nth-child(2){display:grid}
   .member-profile b{max-width:230px}
-  .attendance-scanner{grid-template-columns:1fr}
-  .attendance-demo-barcode{width:100%}
-  .attendance-demo-barcode img{max-width:540px}
   .member-main{min-width:0}
 }
 @media(max-width:430px){

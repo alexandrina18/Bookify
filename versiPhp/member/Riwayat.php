@@ -66,7 +66,7 @@ member_start('Riwayat Anggota',$user,'Riwayat.php');
                     <tr>
                         <td data-label="Waktu datang"><?=date_id($visit['check_in'],true)?></td>
                         <td data-label="Waktu pulang"><?=date_id($visit['check_out'],true)?></td>
-                        <td data-label="Durasi"><?=$visit['duration']===null?'Masih di perpustakaan':e($visit['duration'].' menit')?></td>
+                        <td data-label="Durasi"><?=$visit['duration']===null?'Masih di perpustakaan':e(format_attendance_duration((int)$visit['duration']))?></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if(!$attendances): ?><tr><td colspan="3">Belum ada riwayat kedatangan.</td></tr><?php endif; ?>

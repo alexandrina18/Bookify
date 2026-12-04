@@ -53,7 +53,8 @@ $profile=one('SELECT * FROM users WHERE id=?',[$user['id']]);member_start('Profi
             <p><small>Jenis Kelamin</small><b><?=e(($profile['gender']??'')==='male'?'Laki-laki':(($profile['gender']??'')==='female'?'Perempuan':'Belum diisi'))?></b></p>
             <p><small>No. Telepon / WA</small><b><?=e($profile['phone']?:'Belum diisi')?></b></p>
         </div>
-        <div class="member-barcode profile-barcode"><span></span><small><?=e($profile['nis']?:$profile['member_id'])?></small></div>
+        <?php $barcodeId=(string)($profile['nis']?:$profile['member_id']); ?>
+        <div class="member-barcode profile-barcode"><?=member_barcode_svg($barcodeId)?><small><?=e($barcodeId)?></small></div>
     </div>
     <div class="profile-actions">
         <details class="profile-editor">
