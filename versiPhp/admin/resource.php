@@ -48,8 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
     $idInput = $_POST['id'] ?? null;
     $id = is_string($idInput) ? filter_var($idInput, FILTER_VALIDATE_INT) : false;
-    $returnId = is_string($_POST['return_id'] ?? null) ? trim($_POST['return_id']) : '';
-    $returnPath = 'admin/' . $resource . '.php' . ($resource === 'books' && $returnId !== '' ? '?id=' . rawurlencode($returnId) : '');
+    $returnSearch = is_string($_POST['return_search'] ?? null)
+        ? trim($_POST['return_search'])
+        : (is_string($_POST['return_id'] ?? null) ? trim($_POST['return_id']) : '');
+    $returnPath = 'admin/' . $resource . '.php' . ($resource === 'books' && $returnSearch !== '' ? '?q=' . rawurlencode($returnSearch) : '');
     $submittedToken = $_POST['csrf_token'] ?? '';
     if (!is_string($submittedToken) || !hash_equals($csrfToken, $submittedToken)) {
         flash('Permintaan tidak valid. Silakan coba lagi.', 'error');
@@ -155,11 +157,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     redirect($returnPath);
 }
-$filterId = trim($_GET['id'] ?? '');
+$filter = trim($_GET['q'] ?? $_GET['id'] ?? '');
 $listParams = [];
 if ($resource === 'books') {
     $listSql = 'SELECT b.*,p.name publisher FROM books b LEFT JOIN publishers p ON p.id=b.publisher_id';
-    if ($filterId !== '') { $listSql .= ' WHERE b.book_id LIKE ?'; $listParams[] = '%' . $filterId . '%'; }
+    if ($filter !== '') {
+        $listSql .= " WHERE b.book_id LIKE ? OR b.title LIKE ? OR b.author LIKE ? OR COALESCE(b.genre,'') LIKE ? OR COALESCE(p.name,'') LIKE ?";
+        $needle = '%' . $filter . '%';
+        $listParams = array_fill(0, 5, $needle);
+    }
     $listSql .= ' ORDER BY b.title';
 } else {
     $listSql = 'SELECT * FROM ' . $item['table'] . ' ORDER BY id DESC';
@@ -177,7 +183,7 @@ admin_heading($item['title'], 'Kelola data ' . strtolower($item['title']) . ' pe
 ?>
 <?php if ($resource === 'books'): ?>
     <form class="toolbar admin-id-search" method="get">
-        <input name="id" value="<?= e($filterId) ?>" placeholder="Cari ID buku">
+        <input name="q" value="<?= e($filter) ?>" placeholder="Cari judul, pengarang, ID buku, genre, atau penerbit">
         <button type="submit" class="btn btn-primary">Cari</button>
         <a class="button secondary btn btn-secondary" href="<?= e(url('admin/' . $resource . '.php')) ?>">Reset</a>
     </form>
@@ -188,7 +194,7 @@ admin_heading($item['title'], 'Kelola data ' . strtolower($item['title']) . ' pe
     <form method="post">
         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
         <input type="hidden" name="action" value="create">
-        <input type="hidden" name="return_id" value="<?= e($filterId) ?>">
+        <input type="hidden" name="return_search" value="<?= e($filter) ?>">
         <div class="form-grid">
             <?php foreach ($item['fields'] as $field=>$type): ?>
                 <?php render_resource_field($field, $type, '', $publishers); ?>
@@ -234,7 +240,7 @@ admin_heading($item['title'], 'Kelola data ' . strtolower($item['title']) . ' pe
                                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                     <input type="hidden" name="action" value="update">
                                     <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-                                    <input type="hidden" name="return_id" value="<?= e($filterId) ?>">
+                                    <input type="hidden" name="return_search" value="<?= e($filter) ?>">
                                     <div class="form-grid">
                                         <?php foreach ($item['fields'] as $field=>$type): ?>
                                             <?php render_resource_field($field, $type, $row[$field] ?? '', $publishers); ?>
@@ -250,7 +256,7 @@ admin_heading($item['title'], 'Kelola data ' . strtolower($item['title']) . ' pe
                                                 <?php foreach ($booksFromPublisher as $publisherBook): ?>
                                                     <li>
                                                         <span><?= e($publisherBook['title']) ?> <small>(<?= e($publisherBook['book_id']) ?> · <?= e($publisherBook['author']) ?>)</small></span>
-                                                        <a href="<?= e(url('admin/books.php?id=' . rawurlencode($publisherBook['book_id']))) ?>">Edit Buku</a>
+                                                        <a href="<?= e(url('admin/books.php?q=' . rawurlencode($publisherBook['book_id']))) ?>">Edit Buku</a>
                                                     </li>
                                                 <?php endforeach; ?>
                                             </ul>
@@ -264,7 +270,7 @@ admin_heading($item['title'], 'Kelola data ' . strtolower($item['title']) . ' pe
                                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-                                        <input type="hidden" name="return_id" value="<?= e($filterId) ?>">
+                                        <input type="hidden" name="return_search" value="<?= e($filter) ?>">
                                         <button type="submit" class="resource-delete-button">Hapus</button>
                                     </form>
                                     <button type="submit" form="resource-edit-form-<?= (int)$row['id'] ?>" class="resource-edit-button">Simpan Perubahan</button>
