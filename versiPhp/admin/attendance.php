@@ -11,8 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$user) {
         flash('Anggota tidak ditemukan.', 'error');
         $scanFailed = $scanCheckIn;
-    } elseif ($user['status'] === 'blocked') {
-        flash('Akun anggota diblokir.', 'error');
+    } elseif ($user['status'] !== 'active') {
+        flash('Akun anggota tidak aktif.', 'error');
         $scanFailed = $scanCheckIn;
     } elseif ($scanCheckIn && $user['nis'] !== '20241001') {
         flash('Scan barcode gagal. Silakan lanjutkan absensi secara manual.', 'error');

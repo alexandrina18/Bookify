@@ -2,7 +2,53 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 $db = pdo();
 
-$tables = ['users', 'publishers', 'books', 'borrowings', 'fines', 'reviews', 'budgets', 'extensions', 'complaints', 'attendances', 'system_settings'];
+$tables = ['users', 'publishers', 'books', 'borrowings', 'fines', 'reviews', 'extensions', 'complaints', 'attendances', 'fine_reminders', 'deleted_records', 'system_settings'];
+
+if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+    $database = (string)$db->query('SELECT DATABASE()')->fetchColumn();
+    if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
+        throw new RuntimeException('Nama database MySQL tidak valid untuk ekspor.');
+    }
+
+    $out = "-- Database Export: Perpustakaan SMA GLITZ (Bookify)\n";
+    $out .= "-- Format: MySQL / MariaDB\n";
+    $out .= "-- Diekspor pada: " . date('Y-m-d H:i:s') . "\n\n";
+    $out .= "CREATE DATABASE IF NOT EXISTS `{$database}` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n";
+    $out .= "USE `{$database}`;\n\nSET FOREIGN_KEY_CHECKS = 0;\n";
+    $existingTables = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+
+    foreach ($tables as $table) {
+        if (!in_array($table, $existingTables, true)) {
+            continue;
+        }
+        $quotedTable = '`' . $table . '`';
+        $out .= "-- --------------------------------------------------------\n-- Struktur tabel `{$table}`\n-- --------------------------------------------------------\n";
+        $out .= "DROP TABLE IF EXISTS {$quotedTable};\n";
+        $create = $db->query("SHOW CREATE TABLE {$quotedTable}")->fetch(PDO::FETCH_NUM);
+        $out .= $create[1] . ";\n\n";
+
+        $rows = $db->query("SELECT * FROM {$quotedTable}")->fetchAll(PDO::FETCH_ASSOC);
+        if ($rows) {
+            $columns = '`' . implode('`, `', array_keys($rows[0])) . '`';
+            $values = [];
+            foreach ($rows as $row) {
+                $quotedValues = [];
+                foreach ($row as $value) {
+                    $quotedValues[] = $value === null ? 'NULL' : $db->quote((string)$value);
+                }
+                $values[] = '(' . implode(', ', $quotedValues) . ')';
+            }
+            $out .= "-- Dumping data untuk tabel `{$table}`\n";
+            $out .= "INSERT INTO {$quotedTable} ({$columns}) VALUES\n" . implode(",\n", $values) . ";\n\n";
+        }
+    }
+
+    $out .= "SET FOREIGN_KEY_CHECKS = 1;\n";
+    file_put_contents(__DIR__ . '/bookify_export.sql', $out);
+    file_put_contents(__DIR__ . '/bookify_mysql.sql', $out);
+    echo "MySQL dump successfully generated to bookify_export.sql (" . strlen($out) . " bytes)\n";
+    exit;
+}
 
 $out = "-- ========================================================\n";
 $out .= "-- Database Export: Perpustakaan SMA GLITZ (Bookify)\n";
@@ -68,9 +114,35 @@ foreach ($tables as $table) {
                     $default = '';
                 }
             }
+            if ($table === 'deleted_records') {
+                $mysqlType = match ($c['name']) {
+                    'table_name' => 'VARCHAR(64)',
+                    'record_id' => 'VARCHAR(191)',
+                    'record_data' => 'LONGTEXT',
+                    'deleted_by_role' => 'VARCHAR(32)',
+                    default => $mysqlType,
+                };
+            }
 
             $parts = array_filter([$cName, $mysqlType, $notNull, $default]);
             $colDefs[] = implode(' ', $parts);
+        }
+    }
+
+    $indexes = $db->query("PRAGMA index_list(`{$table}`)")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($indexes as $index) {
+        if (!(int)$index['unique'] || ($index['origin'] ?? '') === 'pk') {
+            continue;
+        }
+        $indexName = str_replace('`', '``', (string)$index['name']);
+        $indexInfo = $db->query("PRAGMA index_info(`{$indexName}`)")->fetchAll(PDO::FETCH_ASSOC);
+        $indexColumns = array_values(array_filter(array_map(
+            static fn(array $column): ?string => $column['name'] === null ? null : '`' . str_replace('`', '``', (string)$column['name']) . '`',
+            $indexInfo
+        )));
+        if ($indexColumns) {
+            $keyName = 'uq_' . $table . '_' . (int)$index['seq'];
+            $colDefs[] = 'UNIQUE KEY `' . $keyName . '` (' . implode(', ', $indexColumns) . ')';
         }
     }
 

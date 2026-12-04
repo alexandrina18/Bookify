@@ -30,7 +30,7 @@ function admin_nav(): void
     $links = [
         'dashboard.php' => 'Dashboard', 'borrowing.php' => 'Peminjaman', 'returns.php' => 'Pengembalian', 'attendance.php' => 'Absensi',
         'books.php' => 'Buku', 'publishers.php' => 'Penerbit', 'members.php' => 'Data Siswa', 'fines.php' => 'Denda',
-        'extensions.php' => 'Perpanjangan', 'complaints.php' => 'Pengaduan', 'budget.php' => 'Anggaran',
+        'extensions.php' => 'Perpanjangan', 'complaints.php' => 'Pengaduan',
     ];
     $current = basename($_SERVER['PHP_SELF'] ?? '');
     echo '<aside class="sidebar"><a class="brand" href="' . e(url('index.php')) . '"><img class="brand-logo" src="' . e(url('assets/sma-glitz-logo.jpg')) . '" alt="Logo SMA GLITZ"> <span>SMA GLITZ</span></a><small>PERPUSTAKAAN ADMIN</small><nav>';

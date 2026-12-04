@@ -30,8 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$member) {
         flash('Data siswa tidak ditemukan.', 'error');
-    } elseif ($member['status'] === 'blocked') {
-        flash('Akun siswa sedang diblokir.', 'error');
+    } elseif ($member['status'] !== 'active') {
+        flash('Akun siswa tidak aktif.', 'error');
     } elseif (!$book) {
         flash('Buku tidak ditemukan.', 'error');
     } elseif ((int)$book['available'] < 1) {
@@ -210,7 +210,7 @@ function detectStudentInfo() {
 </section>
 <?php endif; ?>
 
-<form class="card admin-id-search" method="get" style="display:flex;gap:10px;margin-bottom:20px;">
+<form class="card admin-id-search" method="get">
     <input name="member_id" value="<?= e($filterMember) ?>" placeholder="Cari nama siswa / NIM...">
     <input name="book_id" value="<?= e($filterBook) ?>" placeholder="Cari judul / ID buku...">
     <button type="submit" class="btn btn-primary">Cari</button>

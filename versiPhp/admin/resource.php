@@ -3,33 +3,288 @@ require_once __DIR__ . '/../includes/layout.php';
 require_admin();
 
 $config = [
- 'books'=>['title'=>'Buku','table'=>'books','columns'=>['cover_url'=>'Sampul','book_id'=>'ID Buku','title'=>'Judul','author'=>'Pengarang','year'=>'Tahun','pages'=>'Halaman','genre'=>'Genre','stock'=>'Stok','available'=>'Tersedia'],'fields'=>['book_id'=>'text','title'=>'text','author'=>'text','cover_url'=>'text','year'=>'number','pages'=>'number','genre'=>'text','stock'=>'number','publisher_id'=>'select_publisher']],
+ 'books'=>['title'=>'Buku','table'=>'books','columns'=>['cover_url'=>'Sampul','book_id'=>'ID Buku','title'=>'Judul','author'=>'Pengarang','publisher'=>'Penerbit','year'=>'Tahun','pages'=>'Halaman','genre'=>'Genre','stock'=>'Stok','available'=>'Tersedia'],'fields'=>['book_id'=>'text','title'=>'text','author'=>'text','cover_url'=>'text','year'=>'number','pages'=>'number','genre'=>'text','synopsis'=>'textarea','stock'=>'number','publisher_id'=>'select_publisher']],
  'publishers'=>['title'=>'Penerbit','table'=>'publishers','columns'=>['name'=>'Nama','location'=>'Lokasi'],'fields'=>['name'=>'text','location'=>'text']],
- 'budget'=>['title'=>'Anggaran','table'=>'budgets','columns'=>['category'=>'Kategori','description'=>'Deskripsi','amount'=>'Jumlah','type'=>'Tipe','date'=>'Tanggal'],'fields'=>['category'=>'select_category','description'=>'textarea','amount'=>'number','type'=>'select_type','date'=>'date']],
 ];
 if (!isset($resource) || !isset($config[$resource])) { http_response_code(404); exit('Halaman tidak ditemukan.'); }
 $item = $config[$resource]; $db = pdo();
+$csrfToken = $_SESSION['resource_csrf_token'] ?? '';
+if ($csrfToken === '') {
+    $csrfToken = bin2hex(random_bytes(32));
+    $_SESSION['resource_csrf_token'] = $csrfToken;
+}
+
+function render_resource_field(string $field, string $type, mixed $value, array $publishers): void
+{
+    $labels = [
+        'book_id'=>'ID Buku', 'title'=>'Judul', 'author'=>'Pengarang', 'cover_url'=>'URL Sampul',
+        'year'=>'Tahun', 'pages'=>'Jumlah Halaman', 'genre'=>'Genre', 'synopsis'=>'Sinopsis',
+        'stock'=>'Stok', 'publisher_id'=>'Penerbit', 'name'=>'Nama', 'location'=>'Lokasi',
+    ];
+    $label = $labels[$field] ?? str_replace('_', ' ', $field);
+    $required = in_array($field, ['book_id', 'title', 'author', 'name', 'stock'], true);
+    $wide = $type === 'textarea' ? ' wide' : '';
+    echo '<div class="form-row resource-field' . $wide . '"><label>' . e($label);
+
+    if ($type === 'textarea') {
+        echo '<textarea name="' . e($field) . '">' . e($value ?? '') . '</textarea>';
+    } elseif ($type === 'select_publisher') {
+        echo '<select name="publisher_id"><option value="">— Tanpa penerbit —</option>';
+        foreach ($publishers as $publisher) {
+            $selected = (string)($value ?? '') === (string)$publisher['id'] ? ' selected' : '';
+            echo '<option value="' . (int)$publisher['id'] . '"' . $selected . '>' . e($publisher['name']) . '</option>';
+        }
+        echo '</select>';
+    } else {
+        $min = $type === 'number' ? ' min="0"' : '';
+        $requiredAttribute = $required ? ' required' : '';
+        echo '<input type="' . e($type) . '" name="' . e($field) . '" value="' . e($value ?? '') . '"' . $min . $requiredAttribute . '>';
+    }
+
+    echo '</label></div>';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action=$_POST['action'] ?? '';
+    $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
+    $idInput = $_POST['id'] ?? null;
+    $id = is_string($idInput) ? filter_var($idInput, FILTER_VALIDATE_INT) : false;
+    $returnId = is_string($_POST['return_id'] ?? null) ? trim($_POST['return_id']) : '';
+    $returnPath = 'admin/' . $resource . '.php' . ($resource === 'books' && $returnId !== '' ? '?id=' . rawurlencode($returnId) : '');
+    $submittedToken = $_POST['csrf_token'] ?? '';
+    if (!is_string($submittedToken) || !hash_equals($csrfToken, $submittedToken)) {
+        flash('Permintaan tidak valid. Silakan coba lagi.', 'error');
+        redirect($returnPath);
+    }
     try {
-        if ($action === 'delete') { execute('DELETE FROM ' . $item['table'] . ' WHERE id=?', [(int)$_POST['id']]); flash('Data berhasil dihapus.'); }
-        elseif ($action === 'create') {
-            $columns=[];$placeholders=[];$values=[];
-            foreach ($item['fields'] as $field=>$type) { $columns[]=$field; $placeholders[]='?'; $value=trim($_POST[$field] ?? ''); if (in_array($field,['year','pages','stock','amount','publisher_id'],true)) $value=$value===''?null:(int)$value; if ($field==='date' && $value==='') $value=date('Y-m-d'); $values[]=$value; }
-            if ($resource==='books') { $columns[]='available';$placeholders[]='?';$values[]=(int)($_POST['stock'] ?? 0); }
-            execute('INSERT INTO ' . $item['table'] . ' (' . implode(',',$columns) . ') VALUES (' . implode(',',$placeholders) . ')',$values); flash('Data baru berhasil ditambahkan.');
+        if (in_array($action, ['update','delete'], true) && ($id === false || $id < 1)) {
+            flash('Data tidak valid.', 'error');
+        } elseif ($action === 'delete') {
+            $record = one('SELECT id FROM ' . $item['table'] . ' WHERE id=?', [$id]);
+            if (!$record) {
+                flash('Data tidak ditemukan.', 'error');
+            } elseif ($resource === 'books' && count_of('borrowings', 'book_id=?', [$id]) > 0) {
+                flash('Buku tidak dapat dihapus karena memiliki riwayat peminjaman.', 'error');
+            } elseif (!archive_and_delete($item['table'], (int)$id)) {
+                flash('Data tidak ditemukan.', 'error');
+            } else {
+                flash('Data berhasil dihapus.');
+            }
+        } elseif (in_array($action, ['create','update'], true)) {
+            if ($action === 'update' && !in_array($resource, ['books','publishers'], true)) {
+                flash('Data ini tidak dapat diedit dari halaman ini.', 'error');
+                redirect($returnPath);
+            }
+
+            $values = [];
+            $inputError = '';
+            foreach ($item['fields'] as $field=>$type) {
+                $input = $_POST[$field] ?? '';
+                if (!is_string($input)) {
+                    $inputError = 'Data formulir tidak valid.';
+                    break;
+                }
+                $value = trim($input);
+                if (in_array($field, ['year','pages','stock','publisher_id'], true)) {
+                    if ($value === '') {
+                        $value = null;
+                    } else {
+                        $number = filter_var($value, FILTER_VALIDATE_INT);
+                        if ($number === false || $number < 0) {
+                            $inputError = 'Nilai angka tidak valid.';
+                            break;
+                        }
+                        $value = $number;
+                    }
+                }
+                $values[$field] = $value;
+            }
+
+            foreach (['book_id','title','author','name','stock'] as $requiredField) {
+                if (array_key_exists($requiredField, $values) && ($values[$requiredField] === null || $values[$requiredField] === '')) {
+                    $inputError = 'Data wajib diisi.';
+                }
+            }
+            if ($resource === 'books' && isset($values['publisher_id']) && $values['publisher_id'] !== null
+                && !one('SELECT id FROM publishers WHERE id=?', [$values['publisher_id']])) {
+                $inputError = 'Penerbit yang dipilih tidak ditemukan.';
+            }
+            if ($inputError !== '') {
+                flash($inputError, 'error');
+            } elseif ($action === 'create') {
+                $columns = array_keys($values);
+                $insertValues = array_values($values);
+                if ($resource === 'books') {
+                    $columns[] = 'available';
+                    $insertValues[] = (int)($values['stock'] ?? 0);
+                }
+                $placeholders = implode(',', array_fill(0, count($columns), '?'));
+                execute('INSERT INTO ' . $item['table'] . ' (' . implode(',', $columns) . ') VALUES (' . $placeholders . ')', $insertValues);
+                flash('Data baru berhasil ditambahkan.');
+            } else {
+                $record = one('SELECT * FROM ' . $item['table'] . ' WHERE id=?', [$id]);
+                if (!$record) {
+                    flash('Data tidak ditemukan.', 'error');
+                } elseif ($resource === 'books') {
+                    $duplicate = one('SELECT id FROM books WHERE book_id=? AND id<>?', [$values['book_id'], $id]);
+                    $borrowed = max(0, (int)$record['stock'] - (int)$record['available']);
+                    if ($duplicate) {
+                        flash('ID buku tersebut sudah digunakan.', 'error');
+                    } elseif ((int)$values['stock'] < $borrowed) {
+                        flash('Stok tidak boleh kurang dari jumlah buku yang sedang dipinjam (' . $borrowed . ').', 'error');
+                    } else {
+                        $values['available'] = (int)$values['stock'] - $borrowed;
+                        $assignments = implode(',', array_map(static fn(string $field): string => $field . '=?', array_keys($values)));
+                        $updateValues = array_values($values);
+                        $updateValues[] = $id;
+                        execute('UPDATE books SET ' . $assignments . ',updated_at=CURRENT_TIMESTAMP WHERE id=?', $updateValues);
+                        flash('Data buku berhasil diperbarui.');
+                    }
+                } else {
+                    $assignments = implode(',', array_map(static fn(string $field): string => $field . '=?', array_keys($values)));
+                    $updateValues = array_values($values);
+                    $updateValues[] = $id;
+                    execute('UPDATE ' . $item['table'] . ' SET ' . $assignments . ',updated_at=CURRENT_TIMESTAMP WHERE id=?', $updateValues);
+                    flash('Data penerbit berhasil diperbarui.');
+                }
+            }
+        } else {
+            flash('Aksi tidak dikenali.', 'error');
         }
-    } catch (Throwable $error) { flash('Gagal menyimpan data. Pastikan data valid dan tidak duplikat.', 'error'); }
-    redirect('admin/' . $resource . '.php');
+    } catch (PDOException $error) {
+        flash('Gagal menyimpan data. Pastikan data valid dan tidak duplikat.', 'error');
+    }
+    redirect($returnPath);
 }
-$filterId=trim($_GET['id']??''); $listParams=[];
-if ($resource==='books') { $listSql='SELECT b.*,p.name publisher FROM books b LEFT JOIN publishers p ON p.id=b.publisher_id'; if($filterId!==''){ $listSql.=' WHERE b.book_id LIKE ?'; $listParams[]='%'.$filterId.'%'; } $listSql.=' ORDER BY b.title'; }
-else $listSql='SELECT * FROM '.$item['table'].' ORDER BY id DESC';
-$data=rows($listSql,$listParams);
-page_head($item['title'],true); admin_heading($item['title'],'Kelola data ' . strtolower($item['title']) . ' perpustakaan');
+$filterId = trim($_GET['id'] ?? '');
+$listParams = [];
+if ($resource === 'books') {
+    $listSql = 'SELECT b.*,p.name publisher FROM books b LEFT JOIN publishers p ON p.id=b.publisher_id';
+    if ($filterId !== '') { $listSql .= ' WHERE b.book_id LIKE ?'; $listParams[] = '%' . $filterId . '%'; }
+    $listSql .= ' ORDER BY b.title';
+} else {
+    $listSql = 'SELECT * FROM ' . $item['table'] . ' ORDER BY id DESC';
+}
+$data = rows($listSql, $listParams);
+$publishers = $resource === 'books' ? rows('SELECT id,name FROM publishers ORDER BY name') : [];
+$publisherBooks = [];
+if ($resource === 'publishers') {
+    foreach (rows('SELECT id,book_id,title,author,publisher_id FROM books WHERE publisher_id IS NOT NULL ORDER BY title') as $book) {
+        $publisherBooks[(int)$book['publisher_id']][] = $book;
+    }
+}
+page_head($item['title'], true);
+admin_heading($item['title'], 'Kelola data ' . strtolower($item['title']) . ' perpustakaan');
 ?>
-<?php if ($resource==='books'): ?><form class="toolbar admin-id-search" method="get"><input name="id" value="<?= e($filterId) ?>" placeholder="Cari ID buku"><button type="submit" class="btn btn-primary">Cari</button><a class="button secondary btn btn-secondary" href="<?= e(url('admin/'.$resource.'.php')) ?>">Reset</a></form><?php endif; ?>
-<details class="modal"><summary>+ Tambah <?= e(rtrim($item['title'],'s')) ?></summary><form method="post"><input type="hidden" name="action" value="create"><div class="form-grid"><?php foreach ($item['fields'] as $field=>$type): ?><div class="form-row"<?= $type==='textarea'?' style="grid-column:1/-1"':'' ?>><label><?= e(str_replace('_',' ',$field)) ?></label><?php if ($type==='textarea'): ?><textarea name="<?= e($field) ?>"></textarea><?php elseif ($type==='select_publisher'): ?><select name="publisher_id"><option value="">— Tanpa penerbit —</option><?php foreach(rows('SELECT id,name FROM publishers ORDER BY name') as $publisher): ?><option value="<?= $publisher['id'] ?>"><?= e($publisher['name']) ?></option><?php endforeach; ?></select><?php elseif ($type==='select_category'): ?><select name="category"><?php foreach(['salary','infrastructure','equipment','books','operations','loss','other'] as $value): ?><option value="<?= $value ?>"><?= $value ?></option><?php endforeach; ?></select><?php elseif ($type==='select_type'): ?><select name="type"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select><?php else: ?><input type="<?= e($type) ?>" name="<?= e($field) ?>" <?= in_array($field,['book_id','title','author','name','description','amount'],true)?'required':'' ?>><?php endif; ?></div><?php endforeach; ?></div><button class="btn btn-primary">Simpan</button></form></details>
-<section class="card table-card"><table><thead><tr><?php foreach($item['columns'] as $label): ?><th><?= e($label) ?></th><?php endforeach; ?><th>Aksi</th></tr></thead><tbody><?php foreach($data as $row): ?><tr><?php foreach($item['columns'] as $field=>$label): ?><td><?php if($field==='cover_url'): ?><?php if(!empty($row['cover_url'])): ?><img src="<?= e(str_starts_with($row['cover_url'], 'http') ? $row['cover_url'] : url($row['cover_url'])) ?>" alt="Sampul" style="width:38px;height:52px;object-fit:cover;border-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,0.15);"><?php else: ?>-<?php endif; ?><?php elseif($field==='amount'): ?><?= rupiah((int)$row[$field]) ?><?php elseif($field==='date'): ?><?= date_id($row[$field]) ?><?php else: ?><?= e($row[$field] ?? '-') ?><?php endif; ?></td><?php endforeach; ?><td><div class="actions"><form class="inline" method="post" data-confirm="Hapus data ini?"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $row['id'] ?>"><button class="danger">Hapus</button></form></div></td></tr><?php endforeach; ?><?php if(!$data): ?><tr><td colspan="<?= count($item['columns'])+1 ?>" class="muted">Belum ada data.</td></tr><?php endif; ?></tbody></table></section>
+<?php if ($resource === 'books'): ?>
+    <form class="toolbar admin-id-search" method="get">
+        <input name="id" value="<?= e($filterId) ?>" placeholder="Cari ID buku">
+        <button type="submit" class="btn btn-primary">Cari</button>
+        <a class="button secondary btn btn-secondary" href="<?= e(url('admin/' . $resource . '.php')) ?>">Reset</a>
+    </form>
+<?php endif; ?>
+
+<details class="modal">
+    <summary>+ Tambah <?= e(rtrim($item['title'], 's')) ?></summary>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+        <input type="hidden" name="action" value="create">
+        <input type="hidden" name="return_id" value="<?= e($filterId) ?>">
+        <div class="form-grid">
+            <?php foreach ($item['fields'] as $field=>$type): ?>
+                <?php render_resource_field($field, $type, '', $publishers); ?>
+            <?php endforeach; ?>
+        </div>
+        <button class="btn btn-primary">Simpan</button>
+    </form>
+</details>
+
+<section class="card table-card">
+    <table>
+        <thead>
+            <tr>
+                <?php foreach ($item['columns'] as $label): ?><th><?= e($label) ?></th><?php endforeach; ?>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($data as $row): ?>
+                <tr>
+                    <?php foreach ($item['columns'] as $field=>$label): ?>
+                        <td>
+                            <?php if ($field === 'cover_url'): ?>
+                                <?php if (!empty($row['cover_url'])): ?>
+                                    <img src="<?= e(str_starts_with($row['cover_url'], 'http') ? $row['cover_url'] : url($row['cover_url'])) ?>" alt="Sampul" style="width:38px;height:52px;object-fit:cover;border-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,0.15);">
+                                <?php else: ?>-<?php endif; ?>
+                            <?php elseif ($field === 'publisher'): ?>
+                                <?= e($row['publisher'] ?? '-') ?>
+                            <?php else: ?>
+                                <?= e($row[$field] ?? '-') ?>
+                            <?php endif; ?>
+                        </td>
+                    <?php endforeach; ?>
+                    <td>
+                        <?php if (in_array($resource, ['books','publishers'], true)): ?>
+                            <details class="resource-edit-modal">
+                                <summary class="resource-edit-trigger" aria-label="Buka atau tutup form edit">
+                                    <span class="resource-summary-edit">Edit</span>
+                                    <span class="resource-summary-close" aria-hidden="true">×</span>
+                                </summary>
+                                <h2>Edit <?= e($item['title']) ?></h2>
+                                <form method="post" id="resource-edit-form-<?= (int)$row['id'] ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                    <input type="hidden" name="action" value="update">
+                                    <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                                    <input type="hidden" name="return_id" value="<?= e($filterId) ?>">
+                                    <div class="form-grid">
+                                        <?php foreach ($item['fields'] as $field=>$type): ?>
+                                            <?php render_resource_field($field, $type, $row[$field] ?? '', $publishers); ?>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </form>
+                                <?php if ($resource === 'publishers'): ?>
+                                    <div class="publisher-book-list">
+                                        <h3>Buku dari penerbit ini</h3>
+                                        <?php $booksFromPublisher = $publisherBooks[(int)$row['id']] ?? []; ?>
+                                        <?php if ($booksFromPublisher): ?>
+                                            <ul>
+                                                <?php foreach ($booksFromPublisher as $publisherBook): ?>
+                                                    <li>
+                                                        <span><?= e($publisherBook['title']) ?> <small>(<?= e($publisherBook['book_id']) ?> · <?= e($publisherBook['author']) ?>)</small></span>
+                                                        <a href="<?= e(url('admin/books.php?id=' . rawurlencode($publisherBook['book_id']))) ?>">Edit Buku</a>
+                                                    </li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        <?php else: ?>
+                                            <p class="muted">Belum ada buku yang terhubung ke penerbit ini.</p>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
+                                <div class="resource-edit-actions">
+                                    <form method="post" class="resource-delete-form" data-confirm="Yakin ingin menghapus data ini?">
+                                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                                        <input type="hidden" name="return_id" value="<?= e($filterId) ?>">
+                                        <button type="submit" class="resource-delete-button">Hapus</button>
+                                    </form>
+                                    <button type="submit" form="resource-edit-form-<?= (int)$row['id'] ?>" class="resource-edit-button">Simpan Perubahan</button>
+                                </div>
+                            </details>
+                        <?php else: ?>
+                            <form method="post" class="inline" data-confirm="Hapus data ini?">
+                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                                <button type="submit" class="resource-delete-button">Hapus</button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (!$data): ?>
+                <tr><td colspan="<?= count($item['columns']) + 1 ?>" class="muted">Belum ada data.</td></tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</section>
 <?php page_foot(true); ?>

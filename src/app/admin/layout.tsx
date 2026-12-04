@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   BookOpen, LayoutDashboard, Users, Library, QrCode, RotateCcw,
-  FileWarning, Clock, AlertCircle, DollarSign, LogOut, Menu, X,
+  FileWarning, Clock, AlertCircle, LogOut, Menu, X,
   ChevronRight, Shield
 } from 'lucide-react'
 
@@ -20,7 +20,6 @@ const navItems = [
   { label: 'Denda & Sanksi', href: '/admin/fines', icon: AlertCircle },
   { label: 'Perpanjangan', href: '/admin/extensions', icon: Clock },
   { label: 'Pengaduan', href: '/admin/complaints', icon: FileWarning },
-  { label: 'Anggaran', href: '/admin/budget', icon: DollarSign },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

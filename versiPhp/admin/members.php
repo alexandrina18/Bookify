@@ -2,6 +2,79 @@
 require_once __DIR__ . '/../includes/layout.php';
 require_admin();
 
+$csrfToken = $_SESSION['members_csrf_token'] ?? '';
+if ($csrfToken === '') {
+    $csrfToken = bin2hex(random_bytes(32));
+    $_SESSION['members_csrf_token'] = $csrfToken;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $postText = static function (string $key): string {
+        $value = $_POST[$key] ?? '';
+        return is_string($value) ? trim($value) : '';
+    };
+    $returnQuery = http_build_query(array_filter([
+        'q' => $postText('return_q'),
+        'kelas' => $postText('return_kelas'),
+    ], static fn(string $value): bool => $value !== ''));
+    $returnPath = 'admin/members.php' . ($returnQuery !== '' ? '?' . $returnQuery : '');
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (!is_string($submittedToken) || !hash_equals($csrfToken, $submittedToken)) {
+        flash('Permintaan tidak valid. Silakan coba lagi.', 'error');
+        redirect($returnPath);
+    }
+
+    $studentIdInput = $_POST['id'] ?? null;
+    $studentId = is_string($studentIdInput) ? filter_var($studentIdInput, FILTER_VALIDATE_INT) : false;
+    $student = $studentId ? one('SELECT id FROM users WHERE id=? AND role="member"', [$studentId]) : null;
+    $name = $postText('name');
+    $nim = $postText('nis');
+    $kelas = $postText('kelas');
+    $email = $postText('email');
+    $phone = $postText('phone');
+    $gender = $postText('gender');
+    $address = $postText('address');
+    $status = $postText('status');
+    $passwordInput = $_POST['password'] ?? '';
+    $passwordValid = is_string($passwordInput);
+    $password = $passwordValid ? $passwordInput : '';
+
+    if (!$student) {
+        flash('Data siswa tidak ditemukan.', 'error');
+    } elseif ($name === '' || $nim === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        flash('Nama, NIM, dan email yang valid wajib diisi.', 'error');
+    } elseif (!in_array($gender, ['', 'male', 'female', 'other'], true) || !in_array($status, ['active', 'inactive'], true)) {
+        flash('Pilihan jenis kelamin atau status tidak valid.', 'error');
+    } elseif (!$passwordValid) {
+        flash('Password baru tidak valid.', 'error');
+    } elseif ($password !== '' && strlen($password) < 8) {
+        flash('Password baru minimal 8 karakter.', 'error');
+    } else {
+        $duplicate = one(
+            'SELECT id FROM users WHERE id<>? AND (member_id=? OR nis=? OR email=?) LIMIT 1',
+            [$studentId, $nim, $nim, $email]
+        );
+
+        if ($duplicate) {
+            flash('NIM atau email tersebut sudah digunakan akun lain.', 'error');
+        } else {
+            $sql = 'UPDATE users SET member_id=?,nis=?,name=?,kelas=?,email=?,phone=?,gender=?,address=?,status=?,updated_at=CURRENT_TIMESTAMP';
+            $params = [$nim, $nim, $name, $kelas, $email, $phone, $gender, $address, $status];
+            if ($password !== '') {
+                $sql .= ',password=?';
+                $params[] = password_hash($password, PASSWORD_DEFAULT);
+            }
+            $sql .= ' WHERE id=? AND role="member"';
+            $params[] = $studentId;
+            execute($sql, $params);
+            flash('Data siswa berhasil diperbarui.');
+        }
+    }
+
+    redirect($returnPath);
+}
+
 $filter = trim($_GET['q'] ?? '');
 $filterKelas = trim($_GET['kelas'] ?? '');
 
@@ -30,7 +103,7 @@ $students = rows($sql, $params);
 $kelasList = rows("SELECT DISTINCT kelas FROM users WHERE role = 'member' AND kelas IS NOT NULL ORDER BY kelas");
 
 page_head('Data Siswa SMA GLITZ', true);
-admin_heading('Data Siswa SMA GLITZ', 'Direktori data master siswa untuk peminjaman buku (Read-only / CRUD ditiadakan)');
+admin_heading('Data Siswa SMA GLITZ', 'Kelola profil, password, dan status akun siswa.');
 ?>
 <div class="card" style="margin-bottom:20px;border-left:4px solid #765238;background:#fffdfa;">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
@@ -66,7 +139,6 @@ admin_heading('Data Siswa SMA GLITZ', 'Direktori data master siswa untuk peminja
 <section class="card table-card">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;">
         <h2 style="margin:0;font-size:16px;">Daftar Siswa SMA GLITZ</h2>
-        <span class="muted" style="font-size:12px;">Mode: Lihat Data (Tanpa CRUD)</span>
     </div>
     <table>
         <thead>
@@ -79,6 +151,7 @@ admin_heading('Data Siswa SMA GLITZ', 'Direktori data master siswa untuk peminja
                 <th>Email</th>
                 <th>Pinjaman Aktif</th>
                 <th>Status</th>
+                <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -124,11 +197,53 @@ admin_heading('Data Siswa SMA GLITZ', 'Direktori data master siswa untuk peminja
                     <?php endif; ?>
                 </td>
                 <td><?= status_badge($row['status']) ?></td>
+                <td>
+                    <details class="member-row-edit">
+                        <summary aria-label="Buka atau tutup form edit">
+                            <span class="resource-summary-edit">Edit</span>
+                            <span class="resource-summary-close" aria-hidden="true">×</span>
+                        </summary>
+                        <h2>Kelola Profil Siswa</h2>
+                        <p class="muted"><?= e($row['name']) ?> · <?= e($row['nis'] ?? $row['member_id']) ?></p>
+                        <form method="post">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                            <input type="hidden" name="return_q" value="<?= e($filter) ?>">
+                            <input type="hidden" name="return_kelas" value="<?= e($filterKelas) ?>">
+                            <div class="member-edit-fields">
+                                <label>Nama lengkap<input name="name" value="<?= e($row['name']) ?>" required></label>
+                                <label>NIM<input name="nis" value="<?= e($row['nis'] ?? $row['member_id']) ?>" required></label>
+                                <label>Kelas<input name="kelas" value="<?= e($row['kelas'] ?? '') ?>"></label>
+                                <label>Email<input type="email" name="email" value="<?= e($row['email']) ?>" required></label>
+                                <label>No. Telepon / WA<input name="phone" value="<?= e($row['phone'] ?? '') ?>"></label>
+                                <label>Jenis kelamin
+                                    <select name="gender">
+                                        <option value="" <?= empty($row['gender']) ? 'selected' : '' ?>>Belum diatur</option>
+                                        <option value="female" <?= ($row['gender'] ?? '') === 'female' ? 'selected' : '' ?>>Perempuan</option>
+                                        <option value="male" <?= ($row['gender'] ?? '') === 'male' ? 'selected' : '' ?>>Laki-laki</option>
+                                        <option value="other" <?= ($row['gender'] ?? '') === 'other' ? 'selected' : '' ?>>Lainnya</option>
+                                    </select>
+                                </label>
+                                <label class="wide">Alamat<textarea name="address"><?= e($row['address'] ?? '') ?></textarea></label>
+                                <label>Password baru<input type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah"></label>
+                                <label>Status akun
+                                    <select name="status" required>
+                                        <option value="active" <?= $row['status'] === 'active' ? 'selected' : '' ?>>Aktif</option>
+                                        <option value="inactive" <?= $row['status'] !== 'active' ? 'selected' : '' ?>>Nonaktif</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="member-edit-actions">
+                                <button type="submit" class="success">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </details>
+                </td>
             </tr>
             <?php endforeach; ?>
             <?php if (!$students): ?>
             <tr>
-                <td colspan="8" class="muted" style="text-align:center;padding:24px;">Tidak ada data siswa ditemukan.</td>
+                <td colspan="9" class="muted" style="text-align:center;padding:24px;">Tidak ada data siswa ditemukan.</td>
             </tr>
             <?php endif; ?>
         </tbody>

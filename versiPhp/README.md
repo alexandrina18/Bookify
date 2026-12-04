@@ -1,17 +1,34 @@
-# Perpustakaan SMA GLITZ (PHP & SQLite)
+# Perpustakaan SMA GLITZ (PHP & MySQL/MariaDB)
 
-Sistem peminjaman perpustakaan berbasis instansi untuk **SMA GLITZ**. Buka `http://localhost/Bookify/versiPhp/index.php` (sesuaikan nama folder proyek bila berbeda). Database `storage/bookify.sqlite` dan data master siswa SMA GLITZ dibuat otomatis.
+Sistem peminjaman perpustakaan SMA GLITZ. Versi PHP memakai MySQL/MariaDB sebagai database aktif agar perubahan dari aplikasi tersimpan langsung ke database yang sudah di-import.
 
-### Akun Login Demo:
+## Menyiapkan versi PHP
+
+1. Jalankan MySQL dari Laragon.
+2. Import `bookify_mysql.sql` melalui phpMyAdmin. File tersebut membuat database `bookify` dan tabel-tabel aplikasinya.
+3. Buka `http://localhost/Bookify/versiPhp/index.php` (sesuaikan nama folder proyek bila berbeda).
+
+Koneksi default: host `127.0.0.1`, port `3306`, database `bookify`, user `root`, tanpa password. Atur koneksi melalui environment variable `BOOKIFY_DB_HOST`, `BOOKIFY_DB_PORT`, `BOOKIFY_DB_NAME`, `BOOKIFY_DB_USER`, dan `BOOKIFY_DB_PASSWORD` bila konfigurasi Laragon berbeda. Pastikan ekstensi PHP `pdo_mysql` aktif.
+
+Setelah SQL di-import, penambahan, perubahan, dan penghapusan melalui versi PHP langsung mengubah database MySQL aktif. File `.sql` sendiri adalah snapshot, bukan database hidup; jangan import ulang dump untuk menyinkronkan perubahan karena dump menghapus lalu membuat ulang tabel. Jalankan `php export_db.php` dari folder `versiPhp` untuk membuat snapshot terbaru dari database aktif.
+
+Konfigurasi ini berlaku untuk versi PHP. Aplikasi Next.js di folder utama masih menggunakan database Prisma/SQLite yang terpisah.
+
+Untuk memakai SQLite lokal sebagai gantinya, set `BOOKIFY_DB_DRIVER=sqlite`; perubahan saat itu hanya tersimpan di `storage/bookify.sqlite`, bukan di MySQL.
+
+## Arsip penghapusan
+
+Tabel `deleted_records` menyimpan salinan JSON data sebelum penghapusan, nama tabel asal, ID data, waktu, serta ID dan peran akun yang menghapus. Penghapusan buku/penerbit melalui halaman admin atau API menggunakan arsip ini. Data siswa saat ini hanya dapat dinonaktifkan, bukan dihapus permanen.
+
+## Akun demo
+
 - **Petugas / Admin**: `ADMIN001` / `admin123`
-- **Siswa SMA GLITZ**: Gunakan NIM (contoh: `20241001`) dengan password `member123`.
+- **Siswa SMA GLITZ**: NIM `20241001` / `member123`
 
-ID anggota siswa disimpan menggunakan NIM. Pada database lama, perubahan ini dijalankan otomatis saat aplikasi pertama kali dibuka.
-Data demo permanen untuk presentasi dibuat sekali saat database diinisialisasi: pinjaman aktif untuk perpanjangan, satu pinjaman yang sudah dikembalikan untuk review, pinjaman yang jatuh tempo dalam 7 hari untuk simulasi denda, pembayaran pengantaran dengan batas 30 hari, dan satu kunjungan perpustakaan. Scan barcode hanya menerima NIM demo `20241001`.
+ID anggota siswa disimpan menggunakan NIM. File SQL berisi data demo untuk peminjaman, review, denda, pengantaran, dan kunjungan perpustakaan.
 
-### Fitur Utama SMA GLITZ:
-1. **Deteksi Data & Alamat Otomatis**: Saat siswa meminjam buku, sistem secara otomatis mendeteksi identitas lengkap (NIM, Nama Siswa, Kelas, Alamat Rumah, dan No. Telepon) langsung dari database. Siswa tidak perlu menginput alamat manual lagi.
-2. **CRUD User Dihapus**: Menu user digantikan menjadi direktori **Data Siswa SMA GLITZ** (Read-Only) untuk menjaga integritas data master siswa sekolah tanpa fitur tambah/ubah/hapus user sembarangan.
-3. **Peminjaman Sekolah Terintegrasi**: Peminjaman buku langsung tercatat dengan masa pinjam standar 7 hari.
+## Fitur utama
 
-Pastikan ekstensi `pdo_sqlite` aktif di PHP Laragon. Tidak perlu membuka port 3000 atau menjalankan npm.
+1. Identitas dan alamat siswa terisi otomatis dari data sekolah.
+2. Direktori Data Siswa menjaga data master sekolah; admin dapat mengubah profil, password, dan status aktif/nonaktif.
+3. Peminjaman buku sekolah terintegrasi dengan masa pinjam standar tujuh hari.

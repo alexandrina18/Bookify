@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* Bookify PHP edition: shared bootstrapping, SQLite schema, and helpers. */
+/* Bookify PHP edition: shared bootstrapping, MySQL/SQLite database setup, and helpers. */
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
@@ -9,6 +9,15 @@ date_default_timezone_set('Asia/Jakarta');
 
 const APP_NAME = 'SMA GLITZ';
 const DB_FILE = __DIR__ . '/../storage/bookify.sqlite';
+
+function database_driver(): string
+{
+    $driver = strtolower(getenv('BOOKIFY_DB_DRIVER') ?: 'mysql');
+    if (!in_array($driver, ['mysql', 'sqlite'], true)) {
+        throw new RuntimeException('BOOKIFY_DB_DRIVER harus bernilai mysql atau sqlite.');
+    }
+    return $driver;
+}
 
 function base_url(string $path = ''): string
 {
@@ -54,6 +63,26 @@ function pdo(): PDO
     if ($pdo instanceof PDO) {
         return $pdo;
     }
+    if (database_driver() === 'mysql') {
+        if (!extension_loaded('pdo_mysql')) {
+            http_response_code(500);
+            exit('Ekstensi pdo_mysql belum aktif. Aktifkan pdo_mysql pada PHP Laragon.');
+        }
+        $host = getenv('BOOKIFY_DB_HOST') ?: '127.0.0.1';
+        $port = getenv('BOOKIFY_DB_PORT') ?: '3306';
+        $database = getenv('BOOKIFY_DB_NAME') ?: 'bookify';
+        $username = getenv('BOOKIFY_DB_USER') ?: 'root';
+        $password = getenv('BOOKIFY_DB_PASSWORD');
+        $pdo = new PDO(
+            "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4",
+            $username,
+            $password === false ? '' : $password,
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+        );
+        $pdo->exec("SET time_zone = '+07:00'");
+        initialise_mysql_database($pdo);
+        return $pdo;
+    }
     if (!extension_loaded('pdo_sqlite')) {
         http_response_code(500);
         exit('Ekstensi pdo_sqlite belum aktif. Aktifkan pdo_sqlite pada PHP Laragon.');
@@ -64,6 +93,43 @@ function pdo(): PDO
     $pdo->exec('PRAGMA foreign_keys = ON');
     initialise_database($pdo);
     return $pdo;
+}
+
+function initialise_mysql_database(PDO $db): void
+{
+    $db->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS fine_reminders (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    fine_id BIGINT UNSIGNED NOT NULL UNIQUE,
+    user_id BIGINT UNSIGNED NOT NULL,
+    next_reminder_at DATETIME NOT NULL,
+    ends_at DATETIME NOT NULL,
+    last_sent_at DATETIME NULL,
+    sent_count INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+SQL);
+    $db->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS deleted_records (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    table_name VARCHAR(64) NOT NULL,
+    record_id VARCHAR(191) NOT NULL,
+    record_data LONGTEXT NOT NULL,
+    deleted_by_user_id BIGINT UNSIGNED NULL,
+    deleted_by_role VARCHAR(32) NOT NULL DEFAULT 'system',
+    deleted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_deleted_records_table_id (table_name, record_id),
+    INDEX idx_deleted_records_deleted_at (deleted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+SQL);
+
+    $requiredTables = ['users', 'publishers', 'books', 'borrowings', 'fines', 'reviews', 'extensions', 'complaints', 'attendances'];
+    $tableCheck = $db->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name=?');
+    foreach ($requiredTables as $table) {
+        $tableCheck->execute([$table]);
+        if ((int)$tableCheck->fetchColumn() !== 1) {
+            throw new RuntimeException('Tabel ' . $table . ' tidak ditemukan. Import bookify_mysql.sql ke database bookify terlebih dahulu.');
+        }
+    }
 }
 
 function initialise_database(PDO $db): void
@@ -133,12 +199,19 @@ CREATE TABLE IF NOT EXISTS fine_reminders (
     FOREIGN KEY (fine_id) REFERENCES fines(id), FOREIGN KEY (user_id) REFERENCES users(id)
 );
 CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE IF NOT EXISTS budgets (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT NOT NULL, description TEXT NOT NULL, amount INTEGER NOT NULL,
-    type TEXT NOT NULL, date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE IF NOT EXISTS deleted_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, table_name TEXT NOT NULL, record_id TEXT NOT NULL,
+    record_data TEXT NOT NULL, deleted_by_user_id INTEGER, deleted_by_role TEXT NOT NULL DEFAULT 'system',
+    deleted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 SQL);
+
+    $budgetMigration = $db->prepare('SELECT 1 FROM app_migrations WHERE name=?');
+    $budgetMigration->execute(['remove_budget_feature_v1']);
+    if (!$budgetMigration->fetchColumn()) {
+        $db->exec('DROP TABLE IF EXISTS budgets');
+        $db->prepare('INSERT OR IGNORE INTO app_migrations(name) VALUES(?)')->execute(['remove_budget_feature_v1']);
+    }
 
     $userColumns = array_column($db->query('PRAGMA table_info(users)')->fetchAll(), 'name');
     if (!in_array('photo_path', $userColumns, true)) { $db->exec('ALTER TABLE users ADD COLUMN photo_path TEXT'); }
@@ -379,14 +452,6 @@ function seed_database(PDO $db): void
         $db->exec("INSERT INTO borrowings (user_id,book_id,borrowed_at,due_date,status,renew_count) VALUES (3,5,datetime('now','-3 days'),datetime('now','+4 days'),'active',1)");
         $db->exec("INSERT INTO borrowings (user_id,book_id,borrowed_at,due_date,returned_at,status) VALUES (4,9,datetime('now','-14 days'),datetime('now','-7 days'),datetime('now','-7 days'),'returned')");
         $db->exec("INSERT INTO attendances (user_id,check_in) VALUES (2,datetime('now','-2 hours'))");
-        $insertBudget = $db->prepare('INSERT INTO budgets (category,description,amount,type) VALUES (?,?,?,?)');
-        foreach ([
-            ['salary','Gaji Project Manager (2 bulan)',16000000,'expense'], ['salary','Gaji System Analyst & Designer (2 bulan)',14000000,'expense'],
-            ['salary','Gaji Developer Backend (2 bulan)',16000000,'expense'], ['salary','Gaji Developer Frontend (2 bulan)',14000000,'expense'],
-            ['salary','Gaji Tester (1 bulan)',5000000,'expense'], ['infrastructure','Hosting/VPS 1 tahun, domain, email',5000000,'expense'],
-            ['equipment','2 scanner barcode, 2 webcam, printer, stiker',5500000,'expense'], ['books','Pengadaan ~200 buku awal',15000000,'expense'],
-            ['operations','Biaya operasional 3 bulan awal',7500000,'expense'],
-        ] as $budget) { $insertBudget->execute($budget); }
         $db->commit();
     } catch (Throwable $error) {
         $db->rollBack();
@@ -403,7 +468,15 @@ function require_login(): array
 {
     $user = current_user();
     if (!$user) { redirect('login.php'); }
-    return $user;
+    $current = one('SELECT * FROM users WHERE id=?', [(int)$user['id']]);
+    if (!$current || $current['status'] !== 'active') {
+        unset($_SESSION['user']);
+        flash('Akun tidak aktif. Hubungi administrator.', 'error');
+        redirect('login.php');
+    }
+    unset($current['password']);
+    $_SESSION['user'] = $current;
+    return $current;
 }
 
 function require_admin(): array
@@ -421,7 +494,7 @@ function login(string $memberId, string $password, ?string $role = null): bool
     $statement = pdo()->prepare($query);
     $statement->execute($params);
     $user = $statement->fetch();
-    if (!$user || $user['status'] === 'blocked' || !password_verify($password, $user['password'])) {
+    if (!$user || $user['status'] !== 'active' || !password_verify($password, $user['password'])) {
         return false;
     }
     unset($user['password']);
@@ -458,6 +531,48 @@ function execute(string $query, array $params = []): bool
 {
     $statement = pdo()->prepare($query);
     return $statement->execute($params);
+}
+
+function archive_and_delete(string $table, int $id): bool
+{
+    $allowedTables = ['publishers', 'books'];
+    if (!in_array($table, $allowedTables, true)) {
+        throw new InvalidArgumentException('Tabel tidak diizinkan untuk dihapus.');
+    }
+
+    $db = pdo();
+    $record = one('SELECT * FROM `' . $table . '` WHERE id=?', [$id]);
+    if (!$record) {
+        return false;
+    }
+
+    $actor = current_user();
+    $db->beginTransaction();
+    try {
+        $archive = $db->prepare('INSERT INTO deleted_records (table_name,record_id,record_data,deleted_by_user_id,deleted_by_role) VALUES (?,?,?,?,?)');
+        $archive->execute([
+            $table,
+            (string)$id,
+            json_encode($record, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+            isset($actor['id']) ? (int)$actor['id'] : null,
+            is_string($actor['role'] ?? null) ? $actor['role'] : 'anonymous',
+        ]);
+        if ($table === 'publishers') {
+            $db->prepare('UPDATE books SET publisher_id=NULL WHERE publisher_id=?')->execute([$id]);
+        }
+        $delete = $db->prepare('DELETE FROM `' . $table . '` WHERE id=?');
+        $delete->execute([$id]);
+        if ($delete->rowCount() !== 1) {
+            throw new RuntimeException('Data berubah sebelum proses penghapusan selesai.');
+        }
+        $db->commit();
+        return true;
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $error;
+    }
 }
 
 function count_of(string $table, string $where = '1=1', array $params = []): int

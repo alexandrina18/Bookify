@@ -599,3 +599,46 @@ body,body *{font-family:"Times New Roman",serif!important}
 @media(min-width:721px) and (max-width:900px){
   body:has(.member-app) .member-app.has-book-detail{grid-template-columns:minmax(195px,max-content) minmax(0,1fr)}
 }
+
+h1{font-size:30px!important}
+h2{font-size:20px!important}
+h3{font-size:18px!important}
+.badge-inactive{color:#64748b;background:#f1f5f9}
+body:has(.member-row-edit[open])::before{content:"";position:fixed;inset:0;background:#1119;z-index:29}
+.member-row-edit>summary{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border:0;border-radius:8px;background:#0861ef;color:#fff;cursor:pointer;list-style:none;white-space:nowrap}
+.member-row-edit>summary::-webkit-details-marker{display:none}
+.member-row-edit[open]{position:fixed;z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;padding:20px;border:1px solid #e5eaf1;border-radius:14px;background:#fff;box-shadow:0 20px 60px #10213f44}
+.member-row-edit[open]>summary,.resource-edit-modal[open]>summary{display:flex;width:34px;height:34px;margin:0 0 0 auto;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.member-row-edit h2{margin:14px 0 2px;color:#14233e}
+.member-row-edit>p{margin:0 0 16px}
+.resource-summary-close{display:none}
+.member-row-edit[open]>summary .resource-summary-edit,.resource-edit-modal[open]>summary .resource-summary-edit{display:none}
+.member-row-edit[open]>summary .resource-summary-close,.resource-edit-modal[open]>summary .resource-summary-close{display:inline}
+.member-edit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.member-edit-fields label{display:grid;gap:6px;color:#66748a}
+.member-edit-fields .wide{grid-column:1/-1}
+.member-edit-fields input,.member-edit-fields select,.member-edit-fields textarea{min-width:0}
+.member-edit-actions{display:flex;justify-content:flex-end;margin-top:16px}
+@media(max-width:560px){.member-edit-fields{grid-template-columns:1fr}.member-edit-fields .wide{grid-column:auto}}
+body:has(.resource-edit-modal[open])::before{content:"";position:fixed;inset:0;background:#1119;z-index:29}
+.resource-edit-modal>summary{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:8px;cursor:pointer;list-style:none;white-space:nowrap}
+.resource-edit-modal>summary::-webkit-details-marker{display:none}
+.resource-edit-modal[open]{position:fixed;z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);width:min(820px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;padding:20px;border:1px solid #e5eaf1;border-radius:14px;background:#fff;box-shadow:0 20px 60px #10213f44}
+.resource-edit-modal h2{margin:14px 0;color:#14233e}
+.resource-edit-modal .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.resource-edit-modal .resource-field.wide{grid-column:1/-1}
+.resource-edit-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid #e5eaf1}
+.resource-delete-form{display:block;margin:0;padding:0;border:0}
+.publisher-book-list{margin-top:20px;padding-top:14px;border-top:1px solid #e5eaf1}
+.publisher-book-list h3{margin:0 0 10px;color:#14233e}
+.publisher-book-list ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.publisher-book-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #e5eaf1;border-radius:8px}
+.publisher-book-list li small{color:#758196}
+.publisher-book-list li a{color:#0861ef;font-weight:700;white-space:nowrap}
+body:has(.admin-main) .resource-edit-trigger,body:has(.admin-main) .resource-edit-button{background:#0861ef!important;border:0!important;color:#fff!important;box-shadow:0 3px 8px #0861ef25!important}
+body:has(.admin-main) .resource-edit-trigger:hover,body:has(.admin-main) .resource-edit-button:hover{background:#034fcf!important}
+body:has(.admin-main) .resource-delete-button{background:#dc2626!important;border:0!important;color:#fff!important;box-shadow:0 3px 8px #dc262625!important}
+body:has(.admin-main) .resource-delete-button:hover{background:#b91c1c!important}
+.member-row-edit[open]>summary,body:has(.admin-main) .resource-edit-modal[open]>summary{background:transparent!important;border:0!important;color:#111!important;box-shadow:none!important}
+.member-row-edit[open]>summary:hover,body:has(.admin-main) .resource-edit-modal[open]>summary:hover{background:transparent!important;color:#111!important}
+@media(max-width:560px){.resource-edit-modal .form-grid{grid-template-columns:1fr}.resource-edit-modal .resource-field.wide{grid-column:auto}.publisher-book-list li{align-items:flex-start;flex-direction:column}}

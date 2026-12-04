@@ -175,26 +175,5 @@ export async function seedDatabase() {
     })
   }
 
-  // Budget entries
-  const budgetItems = [
-    { category: 'salary', description: 'Gaji Project Manager (2 bulan)', amount: 16000000, type: 'expense' },
-    { category: 'salary', description: 'Gaji System Analyst & Designer (2 bulan)', amount: 14000000, type: 'expense' },
-    { category: 'salary', description: 'Gaji Developer Backend (2 bulan)', amount: 16000000, type: 'expense' },
-    { category: 'salary', description: 'Gaji Developer Frontend (2 bulan)', amount: 14000000, type: 'expense' },
-    { category: 'salary', description: 'Gaji Tester (1 bulan)', amount: 5000000, type: 'expense' },
-    { category: 'infrastructure', description: 'Hosting/VPS 1 tahun, domain, email', amount: 5000000, type: 'expense' },
-    { category: 'equipment', description: '2 scanner barcode, 2 webcam, printer, stiker', amount: 5500000, type: 'expense' },
-    { category: 'books', description: 'Pengadaan ~200 buku awal', amount: 15000000, type: 'expense' },
-    { category: 'operations', description: 'Biaya operasional 3 bulan awal', amount: 7500000, type: 'expense' },
-  ]
-
-  for (let i = 0; i < budgetItems.length; i++) {
-    await prisma.budget.upsert({
-      where: { id: `budget${i + 1}` },
-      update: {},
-      create: { id: `budget${i + 1}`, ...budgetItems[i], date: new Date() },
-    })
-  }
-
   console.log('✅ Database seeded successfully!')
 }

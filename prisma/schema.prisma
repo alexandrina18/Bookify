@@ -134,14 +134,3 @@ model Complaint {
   user User @relation(fields: [userId], references: [id])
   book Book @relation(fields: [bookId], references: [id])
 }
-
-model Budget {
-  id          String   @id @default(cuid())
-  category    String   // "salary" | "infrastructure" | "equipment" | "books" | "operations" | "loss" | "other"
-  description String
-  amount      Int
-  type        String   // "expense" | "income"
-  date        DateTime @default(now())
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
