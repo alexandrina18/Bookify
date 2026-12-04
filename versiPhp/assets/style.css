@@ -582,3 +582,6 @@ body:has(.member-app) .member-app.has-book-detail{grid-template-columns:230px mi
   .loan-actions{display:grid;grid-template-columns:1fr;gap:7px}
   .loan-actions a,.loan-actions button{width:100%;min-height:38px;white-space:normal}
 }
+
+body,body *{font-family:"Times New Roman",serif!important}
+.sidebar-user strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
