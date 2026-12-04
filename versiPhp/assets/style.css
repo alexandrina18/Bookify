@@ -14,7 +14,7 @@ body:has(.member-app)>.navbar{display:none}
 .member-menu a i{margin-left:auto;font-size:11px;font-style:normal;background:#eff3fa;color:#65718a;padding:2px 7px;border-radius:20px}
 .member-menu-bottom{display:grid;gap:6px;margin-top:auto;padding-top:20px;border-top:1px solid #edf0f5}
 .member-profile{display:flex;align-items:center;gap:10px;margin-top:18px;padding:14px 4px 0;border-top:1px solid #edf0f5;font-size:12px}
-.member-profile>span:nth-child(2){display:grid;gap:2px;min-width:0}.member-profile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1b2940}.member-profile small{color:#8a94a5}.profile-avatar{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#dce9f9;color:#1256a6;font-weight:800}.profile-more{margin-left:auto;color:#78869a}
+.member-profile>span:nth-child(2){display:grid;gap:2px;min-width:max-content}.member-profile b{white-space:nowrap;color:#1b2940}.member-profile small{color:#8a94a5}.profile-avatar{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#dce9f9;color:#1256a6;font-weight:800}.profile-more{margin-left:auto;color:#78869a}
 .member-content{min-width:0;background:#f1f4f8}
 .member-topbar{height:80px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 24px;background:#fff;border-bottom:1px solid #edf0f5}
 .member-search{width:min(440px,68%);height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:9px;background:#f1f5fc;color:#8490a3}.member-search>span{font-size:24px;line-height:1}.member-search input{padding:0;border:0;outline:0;background:transparent;color:#26354b;font-size:14px}.member-search input::placeholder{color:#8490a3}
@@ -448,7 +448,7 @@ body:has(.login-wrap) .login-card button:hover{background:#60432e!important;tran
 /* Mobile profile access and attendance camera */
 .member-profile{min-width:0;color:#435168;text-decoration:none}
 .member-profile:hover{background:#f5f8fc}
-.member-profile .profile-avatar{overflow:hidden}
+.member-profile .profile-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;overflow:hidden}
 .member-profile .profile-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .attendance-scanner{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:22px;align-items:start}
 .attendance-scanner h2,.attendance-demo-barcode h3{margin:0 0 8px;color:#493528}
@@ -562,7 +562,8 @@ body:has(.member-app) .member-app.has-book-detail{grid-template-columns:230px mi
   .member-mobile-menu-account .member-settings>a{display:flex}
   .member-mobile-menu-account .member-mobile-logout{background:#fff1ef;color:#a5473f}
   .member-mobile-menu-account .member-profile{display:flex;min-width:0;min-height:56px;margin:0;padding:8px 4px;border-top:1px solid #e8dcc9}
-  .member-mobile-menu-account .member-profile b{max-width:210px}
+  .member-mobile-menu-account .member-profile>span:nth-child(2){min-width:0}
+  .member-mobile-menu-account .member-profile b{max-width:210px;white-space:normal;overflow-wrap:anywhere}
   .detail-student-grid{grid-template-columns:1fr}
   .detail-pinjam-actions{flex-direction:column;gap:10px}
   .detail-pinjam-actions>*{width:100%;min-height:48px;white-space:normal;text-align:center}
@@ -585,3 +586,16 @@ body:has(.member-app) .member-app.has-book-detail{grid-template-columns:230px mi
 
 body,body *{font-family:"Times New Roman",serif!important}
 .sidebar-user strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+
+@media(min-width:721px){
+  body:has(.member-app) .member-app{grid-template-columns:minmax(230px,max-content) minmax(0,1fr)}
+  body:has(.member-app) .member-app.has-book-detail{grid-template-columns:minmax(230px,max-content) minmax(0,1fr) 300px}
+  body:has(.member-app) .member-profile b{max-width:none}
+}
+@media(min-width:721px) and (max-width:1120px){
+  body:has(.member-app) .member-app{grid-template-columns:minmax(195px,max-content) minmax(0,1fr)}
+  body:has(.member-app) .member-app.has-book-detail{grid-template-columns:minmax(195px,max-content) minmax(0,1fr) 300px}
+}
+@media(min-width:721px) and (max-width:900px){
+  body:has(.member-app) .member-app.has-book-detail{grid-template-columns:minmax(195px,max-content) minmax(0,1fr)}
+}
