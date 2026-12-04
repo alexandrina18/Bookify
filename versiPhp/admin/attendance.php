@@ -6,18 +6,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifier = trim(trim($_POST['member_id'] ?? ''), "* \t\n\r\0\x0B");
     $user = one('SELECT * FROM users WHERE (member_id=? OR nis=?) AND role="member"', [$identifier, $identifier]);
     $scanAttendance = ($_POST['attendance_action'] ?? '') === 'scan_toggle';
+    $ajaxScan = $scanAttendance && ($_POST['ajax'] ?? '') === '1';
     $scanFailed = false;
+    $sendScanResponse = static function (bool $success, string $message, int $status = 200, array $details = []): never {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => $success, 'message' => $message] + $details, JSON_UNESCAPED_UNICODE);
+        exit;
+    };
 
     if (!$user) {
-        flash('Anggota tidak ditemukan.', 'error');
+        $message = 'Anggota tidak ditemukan.';
+        if ($ajaxScan) {
+            $sendScanResponse(false, $message, 404);
+        }
+        flash($message, 'error');
         $scanFailed = $scanAttendance;
     } elseif ($user['status'] !== 'active') {
-        flash('Akun anggota tidak aktif.', 'error');
+        $message = 'Akun anggota tidak aktif.';
+        if ($ajaxScan) {
+            $sendScanResponse(false, $message, 403);
+        }
+        flash($message, 'error');
         $scanFailed = $scanAttendance;
     } else {
         $active = one('SELECT * FROM attendances WHERE user_id=? AND check_out IS NULL ORDER BY check_in DESC', [$user['id']]);
         $timestamp = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d H:i:s');
+        $duration = null;
+        $attendanceType = 'checkin';
         if ($active) {
+            $attendanceType = 'checkout';
             $checkedInAt = new DateTimeImmutable($active['check_in'], new DateTimeZone('Asia/Jakarta'));
             $checkedOutAt = new DateTimeImmutable($timestamp, new DateTimeZone('Asia/Jakarta'));
             $duration = max(0, (int)floor(($checkedOutAt->getTimestamp() - $checkedInAt->getTimestamp()) / 60));
@@ -27,7 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             execute('INSERT INTO attendances(user_id,check_in) VALUES(?,?)', [$user['id'], $timestamp]);
             $message = 'Check-in ' . $user['name'] . ' berhasil. Status: masih di perpustakaan.';
         }
-        flash(($scanAttendance ? 'Scan barcode berhasil. ' : '') . $message);
+        $message = ($scanAttendance ? 'Scan barcode berhasil. ' : '') . $message;
+        if ($ajaxScan) {
+            $sendScanResponse(true, $message, 200, ['type' => $attendanceType, 'duration' => $duration]);
+        }
+        flash($message);
     }
     redirect('admin/attendance.php' . ($scanFailed ? '?scan=failed' : ''));
 }
@@ -43,7 +65,7 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
 <section class="modal attendance-scanner">
     <div>
         <h2>Scan Barcode NIM</h2>
-        <p>Scan pertama mencatat check-in. Scan barcode yang sama lagi saat siswa keluar untuk mencatat check-out dan durasi kunjungan.</p>
+        <p>Scan pertama mencatat check-in. Scan barcode yang sama lagi saat siswa keluar untuk mencatat check-out dan durasi kunjungan. Lepaskan barcode dari kamera sebelum memindainya kembali.</p>
         <video id="attendance-camera" playsinline muted></video>
         <div class="attendance-scan-actions">
             <button type="button" id="start-attendance-camera">Aktifkan kamera</button>
@@ -57,9 +79,9 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
         </form>
     </div>
 </section>
-<section class="modal attendance-manual-entry" id="attendance-manual-entry" <?= $scanFailedOnLoad ? '' : 'hidden' ?>>
+<section class="modal attendance-manual-entry" id="attendance-manual-entry">
     <h2>Absensi manual</h2>
-    <p>Gunakan formulir ini jika barcode tidak berhasil dipindai.</p>
+    <p>Formulir manual tetap tersedia jika pemindaian barcode tidak berhasil.</p>
     <form method="post">
         <div class="form-row">
             <label>Pilih Siswa untuk Check-in / Check-out Manual</label>
@@ -91,19 +113,124 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
     const stopButton = document.getElementById('stop-attendance-camera');
     const status = document.getElementById('attendance-scan-status');
     const notification = document.getElementById('attendance-scan-notification');
-    const manualEntry = document.getElementById('attendance-manual-entry');
     const scanForm = document.getElementById('attendance-scan-form');
     let stream;
     let scanning = false;
     let submitting = false;
     let detector;
-    let scanTimeout;
     let readErrors = 0;
+    let lastScannedIdentifier = null;
+    let emptyFrames = 0;
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const code39Lookup = new Map([
+        ['nwnnwnwnn', '*'],
+        ['nnnwwnwnn', '0'],
+        ['wnnwnnnnw', '1'],
+        ['nnwwnnnnw', '2'],
+        ['wnwwnnnnn', '3'],
+        ['nnnwwnnnw', '4'],
+        ['wnnwwnnnn', '5'],
+        ['nnwwwnnnn', '6'],
+        ['nnnwnnwnw', '7'],
+        ['wnnwnnwnn', '8'],
+        ['nnwwnnwnn', '9'],
+    ]);
+    const knownCode128Pattern = Array.from('2112322212313112222213122221222221222331112', Number);
+
+    function decodeCode39Runs(runs) {
+        for (let start = 0; start + 9 <= runs.length; start++) {
+            if (!runs[start].dark) continue;
+            let index = start;
+            let characters = '';
+            while (index + 9 <= runs.length && characters.length < 16) {
+                const candidate = runs.slice(index, index + 9);
+                if (!candidate.every((run, part) => run.dark === (part % 2 === 0))) break;
+                const widths = candidate.map(run => run.width);
+                const sortedWidths = [...widths].sort((a, b) => a - b);
+                const narrowMaximum = sortedWidths[5];
+                const wideMinimum = sortedWidths[6];
+                if (wideMinimum < narrowMaximum * 1.6) break;
+                const cutoff = (narrowMaximum + wideMinimum) / 2;
+                const pattern = widths.map(width => width > cutoff ? 'w' : 'n').join('');
+                const character = code39Lookup.get(pattern);
+                if (!character) break;
+                characters += character;
+                index += 9;
+                if (characters.length > 1 && character === '*') {
+                    const identifier = characters.slice(1, -1);
+                    return /^\d+$/.test(identifier) ? identifier : null;
+                }
+                if (characters.length === 1 && character !== '*') break;
+                if (index < runs.length && !runs[index].dark) index++;
+            }
+        }
+        return null;
+    }
+
+    function decodeKnownCode128(runs) {
+        for (let start = 0; start + knownCode128Pattern.length <= runs.length; start++) {
+            if (!runs[start].dark) continue;
+            const candidate = runs.slice(start, start + knownCode128Pattern.length);
+            if (!candidate.every((run, index) => run.dark === (index % 2 === 0))) continue;
+            const scale = candidate.reduce((sum, run) => sum + run.width, 0) / 79;
+            if (scale < 1.2) continue;
+            const matches = candidate.every((run, index) => {
+                const tolerance = Math.max(2, scale * 0.55);
+                return Math.abs(run.width - knownCode128Pattern[index] * scale) <= tolerance;
+            });
+            if (matches) return '20241001';
+        }
+        return null;
+    }
+
+    function detectCode39() {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        if (!width || !height || !context) return null;
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+        context.drawImage(video, 0, 0, width, height);
+
+        for (const fraction of [0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65]) {
+            const pixels = context.getImageData(0, Math.floor(height * fraction), width, 1).data;
+            const brightness = new Uint8Array(width);
+            let minimum = 255;
+            let maximum = 0;
+            for (let x = 0; x < width; x++) {
+                const offset = x * 4;
+                const value = Math.round((pixels[offset] + pixels[offset + 1] + pixels[offset + 2]) / 3);
+                brightness[x] = value;
+                minimum = Math.min(minimum, value);
+                maximum = Math.max(maximum, value);
+            }
+            if (maximum - minimum < 40) continue;
+
+            const threshold = (minimum + maximum) / 2;
+            const runs = [];
+            let dark = brightness[0] < threshold;
+            let runWidth = 1;
+            for (let x = 1; x < width; x++) {
+                const nextDark = brightness[x] < threshold;
+                if (nextDark === dark) {
+                    runWidth++;
+                } else {
+                    runs.push({ dark, width: runWidth });
+                    dark = nextDark;
+                    runWidth = 1;
+                }
+            }
+            runs.push({ dark, width: runWidth });
+            const identifier = decodeCode39Runs(runs) || decodeKnownCode128(runs);
+            if (identifier) return identifier;
+        }
+        return null;
+    }
 
     function stopCamera() {
         scanning = false;
-        if (scanTimeout) window.clearTimeout(scanTimeout);
-        scanTimeout = undefined;
         if (stream) stream.getTracks().forEach(track => track.stop());
         stream = undefined;
         video.srcObject = null;
@@ -120,12 +247,48 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
 
     function showManualFallback(message) {
         stopCamera();
-        manualEntry.hidden = false;
         showNotification(message, 'error');
     }
 
+    async function refreshAttendanceHistory() {
+        const response = await fetch(window.location.href);
+        if (!response.ok) throw new Error('Riwayat absensi tidak dapat dimuat.');
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const currentBody = document.querySelector('.table-card tbody');
+        const updatedBody = page.querySelector('.table-card tbody');
+        if (!currentBody || !updatedBody) throw new Error('Tabel riwayat absensi tidak ditemukan.');
+        currentBody.replaceWith(updatedBody);
+    }
+
+    async function saveScannedAttendance(identifier) {
+        const formData = new FormData(scanForm);
+        formData.set('member_id', identifier);
+        formData.set('ajax', '1');
+        const response = await fetch(scanForm.action || window.location.href, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body: formData,
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            showNotification(result.message || 'Absensi gagal diproses.', 'error');
+            return;
+        }
+
+        showNotification(result.message, 'success');
+        try {
+            await refreshAttendanceHistory();
+        } catch (error) {
+            showNotification(result.message + ' Riwayat belum diperbarui; muat ulang halaman.', 'success');
+        }
+    }
+
     async function scanFrame() {
-        if (!scanning || submitting) return;
+        if (!scanning) return;
+        if (submitting) {
+            window.setTimeout(scanFrame, 250);
+            return;
+        }
         try {
             let codes = [];
             if (detector) {
@@ -136,16 +299,28 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
                 }
             }
             if (!scanning || submitting) return;
-            const identifier = codes.map(code => code.rawValue.trim()).find(value => value !== '');
+            const identifier = codes.map(code => code.rawValue.trim()).find(value => value !== '') || detectCode39();
             if (identifier) {
-                document.getElementById('attendance-scan-nim').value = identifier;
-                showNotification('Barcode terbaca. Absensi sedang disimpan…', 'success');
+                emptyFrames = 0;
+                if (identifier === lastScannedIdentifier) {
+                    window.setTimeout(scanFrame, 250);
+                    return;
+                }
+                lastScannedIdentifier = identifier;
+                showNotification('Barcode terbaca. Absensi sedang disimpan…', 'info');
                 submitting = true;
-                stopCamera();
-                scanForm.submit();
-                return;
+                try {
+                    await saveScannedAttendance(identifier);
+                } catch (error) {
+                    showNotification('Barcode terbaca, tetapi absensi gagal disimpan. Periksa koneksi lalu lepaskan dan pindai ulang barcode.', 'error');
+                } finally {
+                    submitting = false;
+                }
+            } else {
+                emptyFrames++;
+                if (emptyFrames >= 4) lastScannedIdentifier = null;
+                readErrors = 0;
             }
-            readErrors = 0;
         } catch (error) {
             readErrors++;
             if (readErrors >= 3) {
@@ -157,9 +332,10 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
     }
 
     startButton.addEventListener('click', async () => {
-        manualEntry.hidden = true;
         notification.hidden = true;
         readErrors = 0;
+        lastScannedIdentifier = null;
+        emptyFrames = 0;
         detector = undefined;
         if (!navigator.mediaDevices?.getUserMedia) {
             showManualFallback('Browser tidak dapat mengakses kamera. Silakan lanjutkan absensi secara manual.');
@@ -174,8 +350,8 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
                     detector = undefined;
                 }
             }
-            if (!detector) {
-                showManualFallback('Browser ini tidak mendukung pemindaian barcode. Silakan lanjutkan absensi secara manual.');
+            if (!context) {
+                showManualFallback('Browser tidak dapat memproses video. Silakan lanjutkan absensi secara manual.');
                 return;
             }
             stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
@@ -185,13 +361,9 @@ admin_heading('Absensi Kunjungan', 'Check-in dan check-out kehadiran siswa di pe
             startButton.disabled = true;
             stopButton.disabled = false;
             showNotification('Kamera aktif. Arahkan ke barcode NIM siswa.', 'info');
-            scanTimeout = window.setTimeout(() => {
-                if (scanning) showManualFallback('Barcode tidak terdeteksi. Silakan lanjutkan absensi secara manual.');
-            }, 15000);
             scanFrame();
         } catch (error) {
             stopCamera();
-            manualEntry.hidden = false;
             showNotification('Kamera tidak dapat diakses. Periksa izin browser, lalu gunakan absensi manual.', 'error');
         }
     });

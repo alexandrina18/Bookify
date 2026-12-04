@@ -54,7 +54,14 @@ $profile=one('SELECT * FROM users WHERE id=?',[$user['id']]);member_start('Profi
             <p><small>No. Telepon / WA</small><b><?=e($profile['phone']?:'Belum diisi')?></b></p>
         </div>
         <?php $barcodeId=(string)($profile['nis']?:$profile['member_id']); ?>
-        <div class="member-barcode profile-barcode"><?=member_barcode_svg($barcodeId)?><small><?=e($barcodeId)?></small></div>
+        <div class="member-barcode profile-barcode">
+            <?php if($barcodeId==='20241001'): ?>
+                <img class="member-barcode-image" src="<?=e(url('assets/barcode.jpg'))?>" alt="Barcode NIM 20241001">
+            <?php else: ?>
+                <span>Barcode belum tersedia</span>
+            <?php endif; ?>
+            <small><?=e($barcodeId)?></small>
+        </div>
     </div>
     <div class="profile-actions">
         <details class="profile-editor">

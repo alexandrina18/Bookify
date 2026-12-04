@@ -45,44 +45,6 @@ function format_attendance_duration(int $duration): string
     return intdiv($duration, 60) . ' jam ' . ($duration % 60) . ' menit';
 }
 
-function member_barcode_svg(string $identifier): string
-{
-    $patterns = [
-        '*' => 'nwnnwnwnn',
-        '0' => 'nnnwwnwnn',
-        '1' => 'wnnwnnnnw',
-        '2' => 'nnwwnnnnw',
-        '3' => 'wnwwnnnnn',
-        '4' => 'nnnwwnnnw',
-        '5' => 'wnnwwnnnn',
-        '6' => 'nnwwwnnnn',
-        '7' => 'nnnwnnwnw',
-        '8' => 'wnnwnnwnn',
-        '9' => 'nnwwnnwnn',
-    ];
-    $identifier = trim($identifier);
-    if ($identifier === '' || !preg_match('/^\d+$/D', $identifier)) {
-        return '';
-    }
-
-    $encoded = '*' . $identifier . '*';
-    $x = 10;
-    $bars = '';
-    foreach (str_split($encoded) as $character) {
-        foreach (str_split($patterns[$character]) as $index => $module) {
-            $width = $module === 'w' ? 3 : 1;
-            if ($index % 2 === 0) {
-                $bars .= '<rect x="' . $x . '" y="0" width="' . $width . '" height="52"/>';
-            }
-            $x += $width;
-        }
-        $x++;
-    }
-
-    $width = $x + 9;
-    return '<svg class="member-barcode-image" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $width . ' 52" role="img" aria-label="Barcode NIM ' . e($identifier) . '" shape-rendering="crispEdges"><rect width="' . $width . '" height="52" fill="#fffaf2"/><g fill="#33251b">' . $bars . '</g></svg>';
-}
-
 function redirect(string $path): never
 {
     header('Location: ' . url($path));

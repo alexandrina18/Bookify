@@ -1,40 +1,36 @@
--- ========================================================
 -- Database Export: Perpustakaan SMA GLITZ (Bookify)
--- Format: MySQL / MariaDB (Kompatibel phpMyAdmin)
--- Diekspor pada: 2026-12-04 15:01:08
--- ========================================================
+-- Format: MySQL / MariaDB
+-- Diekspor pada: 2026-12-04 15:47:53
 
 CREATE DATABASE IF NOT EXISTS `bookify` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `bookify`;
 
 SET FOREIGN_KEY_CHECKS = 0;
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-SET time_zone = "+07:00";
-
 -- --------------------------------------------------------
 -- Struktur tabel `users`
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `member_id` VARCHAR(150) NOT NULL,
-  `name` VARCHAR(255) NOT NULL,
-  `email` VARCHAR(150) NOT NULL,
-  `phone` VARCHAR(150),
-  `gender` VARCHAR(150),
-  `address` TEXT,
-  `password` TEXT NOT NULL,
-  `role` VARCHAR(150) NOT NULL DEFAULT 'member',
-  `status` VARCHAR(150) NOT NULL DEFAULT 'active',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `photo_path` VARCHAR(255),
-  `nik` VARCHAR(150),
-  `nis` VARCHAR(150),
-  `kelas` VARCHAR(150),
+  `id` int NOT NULL AUTO_INCREMENT,
+  `member_id` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `gender` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` text COLLATE utf8mb4_unicode_ci,
+  `password` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'member',
+  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `photo_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nik` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nis` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kelas` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_0` (`email`),
   UNIQUE KEY `uq_users_1` (`member_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `users`
 INSERT INTO `users` (`id`, `member_id`, `name`, `email`, `phone`, `gender`, `address`, `password`, `role`, `status`, `created_at`, `updated_at`, `photo_path`, `nik`, `nis`, `kelas`) VALUES
@@ -55,12 +51,13 @@ INSERT INTO `users` (`id`, `member_id`, `name`, `email`, `phone`, `gender`, `add
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `publishers`;
 CREATE TABLE `publishers` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `name` VARCHAR(255) NOT NULL,
-  `location` VARCHAR(255),
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `location` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `publishers`
 INSERT INTO `publishers` (`id`, `name`, `location`, `created_at`, `updated_at`) VALUES
@@ -74,22 +71,23 @@ INSERT INTO `publishers` (`id`, `name`, `location`, `created_at`, `updated_at`) 
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `books`;
 CREATE TABLE `books` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `book_id` VARCHAR(150) NOT NULL,
-  `title` VARCHAR(255) NOT NULL,
-  `author` VARCHAR(255) NOT NULL,
-  `year` INT,
-  `pages` INT,
-  `genre` TEXT,
-  `stock` INT NOT NULL DEFAULT 1,
-  `available` INT NOT NULL DEFAULT 1,
-  `cover_url` VARCHAR(255),
-  `publisher_id` INT,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `synopsis` TEXT,
+  `id` int NOT NULL AUTO_INCREMENT,
+  `book_id` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `author` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `year` int DEFAULT NULL,
+  `pages` int DEFAULT NULL,
+  `genre` text COLLATE utf8mb4_unicode_ci,
+  `stock` int NOT NULL DEFAULT '1',
+  `available` int NOT NULL DEFAULT '1',
+  `cover_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `publisher_id` int DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `synopsis` text COLLATE utf8mb4_unicode_ci,
+  PRIMARY KEY (`id`),
   UNIQUE KEY `uq_books_0` (`book_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `books`
 INSERT INTO `books` (`id`, `book_id`, `title`, `author`, `year`, `pages`, `genre`, `stock`, `available`, `cover_url`, `publisher_id`, `created_at`, `updated_at`, `synopsis`) VALUES
@@ -111,27 +109,28 @@ INSERT INTO `books` (`id`, `book_id`, `title`, `author`, `year`, `pages`, `genre
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `borrowings`;
 CREATE TABLE `borrowings` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT NOT NULL,
-  `book_id` INT NOT NULL,
-  `borrowed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `due_date` DATETIME NOT NULL,
-  `returned_at` DATETIME,
-  `status` VARCHAR(150) NOT NULL DEFAULT 'active',
-  `renew_count` INT NOT NULL DEFAULT 0,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `fulfillment_method` VARCHAR(150),
-  `pickup_deadline` TEXT,
-  `shipping_fee` INT NOT NULL DEFAULT 0,
-  `receipt_no` TEXT,
-  `estimated_delivery` TEXT,
-  `payment_method` VARCHAR(150),
-  `paid_at` DATETIME,
-  `delivery_address` TEXT,
-  `payment_deadline` TEXT,
-  `history_visible` INT NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `book_id` int NOT NULL,
+  `borrowed_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `due_date` datetime NOT NULL,
+  `returned_at` datetime DEFAULT NULL,
+  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `renew_count` int NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fulfillment_method` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `pickup_deadline` text COLLATE utf8mb4_unicode_ci,
+  `shipping_fee` int NOT NULL DEFAULT '0',
+  `receipt_no` text COLLATE utf8mb4_unicode_ci,
+  `estimated_delivery` text COLLATE utf8mb4_unicode_ci,
+  `payment_method` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `paid_at` datetime DEFAULT NULL,
+  `delivery_address` text COLLATE utf8mb4_unicode_ci,
+  `payment_deadline` text COLLATE utf8mb4_unicode_ci,
+  `history_visible` int NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `borrowings`
 INSERT INTO `borrowings` (`id`, `user_id`, `book_id`, `borrowed_at`, `due_date`, `returned_at`, `status`, `renew_count`, `created_at`, `updated_at`, `fulfillment_method`, `pickup_deadline`, `shipping_fee`, `receipt_no`, `estimated_delivery`, `payment_method`, `paid_at`, `delivery_address`, `payment_deadline`, `history_visible`) VALUES
@@ -160,19 +159,20 @@ INSERT INTO `borrowings` (`id`, `user_id`, `book_id`, `borrowed_at`, `due_date`,
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `fines`;
 CREATE TABLE `fines` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT NOT NULL,
-  `borrowing_id` INT,
-  `days_late` INT NOT NULL DEFAULT 0,
-  `amount` INT NOT NULL,
-  `book_price` INT,
-  `status` VARCHAR(150) NOT NULL DEFAULT 'unpaid',
-  `type` VARCHAR(150) NOT NULL DEFAULT 'late',
-  `notes` TEXT,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `borrowing_id` int DEFAULT NULL,
+  `days_late` int NOT NULL DEFAULT '0',
+  `amount` int NOT NULL,
+  `book_price` int DEFAULT NULL,
+  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'unpaid',
+  `type` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'late',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
   UNIQUE KEY `uq_fines_0` (`borrowing_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `fines`
 INSERT INTO `fines` (`id`, `user_id`, `borrowing_id`, `days_late`, `amount`, `book_price`, `status`, `type`, `notes`, `created_at`, `updated_at`) VALUES
@@ -183,12 +183,13 @@ INSERT INTO `fines` (`id`, `user_id`, `borrowing_id`, `days_late`, `amount`, `bo
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `reviews`;
 CREATE TABLE `reviews` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT NOT NULL,
-  `book_id` INT NOT NULL,
-  `rating` INT NOT NULL,
-  `review` TEXT NOT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `book_id` int NOT NULL,
+  `rating` int NOT NULL,
+  `review` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -196,19 +197,20 @@ CREATE TABLE `reviews` (
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `extensions`;
 CREATE TABLE `extensions` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT NOT NULL,
-  `borrowing_id` INT NOT NULL,
-  `requested_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `new_due_date` DATETIME,
-  `status` VARCHAR(150) NOT NULL DEFAULT 'pending',
-  `admin_note` TEXT,
-  `reviewed_at` DATETIME,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `reason` TEXT,
-  `duration_days` INT NOT NULL DEFAULT 7
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `borrowing_id` int NOT NULL,
+  `requested_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `new_due_date` datetime DEFAULT NULL,
+  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `admin_note` text COLLATE utf8mb4_unicode_ci,
+  `reviewed_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `reason` text COLLATE utf8mb4_unicode_ci,
+  `duration_days` int NOT NULL DEFAULT '7',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `extensions`
 INSERT INTO `extensions` (`id`, `user_id`, `borrowing_id`, `requested_at`, `new_due_date`, `status`, `admin_note`, `reviewed_at`, `created_at`, `updated_at`, `reason`, `duration_days`) VALUES
@@ -219,17 +221,18 @@ INSERT INTO `extensions` (`id`, `user_id`, `borrowing_id`, `requested_at`, `new_
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `complaints`;
 CREATE TABLE `complaints` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT NOT NULL,
-  `book_id` INT NOT NULL,
-  `type` VARCHAR(150) NOT NULL,
-  `description` TEXT,
-  `status` VARCHAR(150) NOT NULL DEFAULT 'pending',
-  `admin_note` TEXT,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `photo_path` VARCHAR(255)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `book_id` int NOT NULL,
+  `type` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `admin_note` text COLLATE utf8mb4_unicode_ci,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `photo_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `complaints`
 INSERT INTO `complaints` (`id`, `user_id`, `book_id`, `type`, `description`, `status`, `admin_note`, `created_at`, `updated_at`, `photo_path`) VALUES
@@ -240,32 +243,36 @@ INSERT INTO `complaints` (`id`, `user_id`, `book_id`, `type`, `description`, `st
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `attendances`;
 CREATE TABLE `attendances` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT NOT NULL,
-  `check_in` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `check_out` DATETIME,
-  `duration` INT,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `check_in` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `check_out` datetime DEFAULT NULL,
+  `duration` int DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `attendances`
 INSERT INTO `attendances` (`id`, `user_id`, `check_in`, `check_out`, `duration`, `created_at`) VALUES
-('1', '2', '2026-11-22 22:28:26', NULL, NULL, '2026-11-23 00:28:26'),
+('1', '2', '2026-11-22 22:28:26', '2026-12-04 15:16:38', '16848', '2026-11-23 00:28:26'),
 ('2', '3', '2026-11-27 07:47:37', NULL, NULL, '2026-11-27 07:47:37'),
-('3', '2', '2026-12-02 21:52:33', '2026-12-02 22:52:33', '60', '2026-12-03 14:52:33');
+('3', '2', '2026-12-02 21:52:33', '2026-12-02 22:52:33', '60', '2026-12-03 14:52:33'),
+('4', '2', '2026-12-04 15:16:38', '2026-12-04 15:36:03', '19', '2026-12-04 15:16:38'),
+('5', '2', '2026-12-04 15:46:54', '2026-12-04 15:47:01', '0', '2026-12-04 15:46:54');
 
 -- --------------------------------------------------------
 -- Struktur tabel `fine_reminders`
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `fine_reminders`;
 CREATE TABLE `fine_reminders` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `fine_id` INT NOT NULL,
-  `user_id` INT NOT NULL,
-  `next_reminder_at` DATETIME NOT NULL,
-  `ends_at` DATETIME NOT NULL,
-  `last_sent_at` DATETIME,
-  `sent_count` INT NOT NULL DEFAULT 0,
+  `id` int NOT NULL AUTO_INCREMENT,
+  `fine_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `next_reminder_at` datetime NOT NULL,
+  `ends_at` datetime NOT NULL,
+  `last_sent_at` datetime DEFAULT NULL,
+  `sent_count` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
   UNIQUE KEY `uq_fine_reminders_0` (`fine_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -274,13 +281,14 @@ CREATE TABLE `fine_reminders` (
 -- --------------------------------------------------------
 DROP TABLE IF EXISTS `deleted_records`;
 CREATE TABLE `deleted_records` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `table_name` VARCHAR(64) NOT NULL,
-  `record_id` VARCHAR(191) NOT NULL,
-  `record_data` LONGTEXT NOT NULL,
-  `deleted_by_user_id` INT,
-  `deleted_by_role` VARCHAR(32) NOT NULL,
-  `deleted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  `id` int NOT NULL AUTO_INCREMENT,
+  `table_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `record_id` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `record_data` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deleted_by_user_id` int DEFAULT NULL,
+  `deleted_by_role` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deleted_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
