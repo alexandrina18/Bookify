@@ -1,6 +1,6 @@
 -- Database Export: Perpustakaan SMA GLITZ (Bookify)
 -- Format: MySQL / MariaDB
--- Diekspor pada: 2026-12-04 15:47:53
+-- Diekspor pada: 2026-12-05 00:28:05
 
 CREATE DATABASE IF NOT EXISTS `bookify` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `bookify`;
@@ -94,15 +94,15 @@ INSERT INTO `books` (`id`, `book_id`, `title`, `author`, `year`, `pages`, `genre
 ('1', 'BK001', 'Laskar Pelangi', 'Andrea Hirata', '2005', '529', 'Novel', '3', '2', 'assets/covers/BK001.jpg', '3', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('2', 'BK002', 'Bumi Manusia', 'Pramoedya Ananta Toer', '1980', '535', 'Novel', '2', '2', 'assets/covers/BK002.jpg', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('3', 'BK003', 'Pemrograman Web dengan Next.js', 'Ahmad Fauzi', '2023', '420', 'Teknologi', '4', '3', 'assets/covers/BK003.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
-('4', 'BK004', 'Dasar-dasar Sistem Informasi', 'Budi Sutedjo', '2022', '310', 'Teknologi', '5', '3', 'assets/covers/BK004.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
+('4', 'BK004', 'Dasar-dasar Sistem Informasi', 'Budi Sutedjo', '2022', '310', 'Teknologi', '5', '4', 'assets/covers/BK004.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('5', 'BK005', 'Filosofi Teras', 'Henry Manampiring', '2019', '316', 'Filsafat', '3', '0', 'assets/covers/BK005.jpg', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
-('6', 'BK006', 'Atomic Habits', 'James Clear', '2018', '319', 'Pengembangan Diri', '4', '3', 'assets/covers/BK006.jpg', '1', '2026-11-23 00:28:26', '2026-12-04 06:59:25', ''),
+('6', 'BK006', 'Atomic Habits', 'James Clear', '2018', '319', 'Pengembangan Diri', '4', '4', 'assets/covers/BK006.jpg', '1', '2026-11-23 00:28:26', '2026-12-04 06:59:25', ''),
 ('7', 'BK007', 'Sapiens: Riwayat Singkat Umat Manusia', 'Yuval Noah Harari', '2011', '512', 'Sejarah', '2', '2', 'assets/covers/BK007.jpg', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('8', 'BK008', 'The Alchemist', 'Paulo Coelho', '1988', '197', 'Novel', '3', '1', 'assets/covers/BK008.jpg', '3', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
-('9', 'BK009', 'Pengantar Basis Data', 'Raghu Ramakrishnan', '2020', '440', 'Teknologi', '3', '2', 'assets/covers/BK009.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
+('9', 'BK009', 'Pengantar Basis Data', 'Raghu Ramakrishnan', '2020', '440', 'Teknologi', '3', '1', 'assets/covers/BK009.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('10', 'BK010', 'Rich Dad Poor Dad', 'Robert T. Kiyosaki', '1997', '207', 'Keuangan', '2', '2', 'assets/covers/BK010.jpg', '4', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('11', 'BK011', 'Negeri 5 Menara', 'Ahmad Fuadi', '2009', '423', 'Novel', '2', '2', 'assets/covers/BK011.jpg', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
-('12', 'BK012', 'Desain UI/UX Modern', 'Siti Rahma', '2024', '280', 'Teknologi', '3', '0', 'assets/covers/BK012.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL);
+('12', 'BK012', 'Desain UI/UX Modern', 'Siti Rahma', '2024', '280', 'Teknologi', '3', '1', 'assets/covers/BK012.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL);
 
 -- --------------------------------------------------------
 -- Struktur tabel `borrowings`
@@ -129,30 +129,33 @@ CREATE TABLE `borrowings` (
   `delivery_address` text COLLATE utf8mb4_unicode_ci,
   `payment_deadline` text COLLATE utf8mb4_unicode_ci,
   `history_visible` int NOT NULL DEFAULT '1',
+  `admin_note` text COLLATE utf8mb4_unicode_ci,
+  `courier_handed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `borrowings`
-INSERT INTO `borrowings` (`id`, `user_id`, `book_id`, `borrowed_at`, `due_date`, `returned_at`, `status`, `renew_count`, `created_at`, `updated_at`, `fulfillment_method`, `pickup_deadline`, `shipping_fee`, `receipt_no`, `estimated_delivery`, `payment_method`, `paid_at`, `delivery_address`, `payment_deadline`, `history_visible`) VALUES
-('1', '2', '1', '2026-11-13 00:28:26', '2026-11-20 00:28:26', NULL, 'overdue', '0', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('2', '3', '5', '2026-11-20 00:28:26', '2026-11-27 00:28:26', NULL, 'overdue', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('3', '4', '9', '2026-11-09 00:28:26', '2026-11-16 00:28:26', '2026-11-16 00:28:26', 'returned', '0', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('4', '3', '5', '2026-11-23 03:16:23', '2026-11-30 03:16:23', NULL, 'overdue', '0', '2026-11-23 03:16:23', '2026-11-23 03:16:23', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('5', '2', '2', '2026-11-27 09:22:55', '2026-11-27 17:00:00', NULL, 'cancelled', '0', '2026-11-27 02:22:55', '2026-11-27 14:18:22', 'pickup', '2026-11-27 17:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('6', '2', '12', '2026-11-29 17:00:00', '2026-12-06 17:00:00', NULL, 'active', '0', '2026-11-27 02:24:55', '2026-12-03 14:32:47', 'delivery', NULL, '15000', 'BKP2611271F3CF9', '2026-11-29 17:00:00', 'qris', '2026-11-27 09:25:00', 'Jl. Merdeka No. 1', NULL, '1'),
-('7', '2', '8', '2026-11-27 09:25:39', '2026-12-06 17:00:00', NULL, 'awaiting_payment', '0', '2026-11-27 02:25:39', '2026-11-27 02:25:39', 'delivery', NULL, '15000', 'BKP2611275664A4', '2026-11-29 17:00:00', NULL, NULL, 'Jl. Merdeka No. 1', NULL, '1'),
-('8', '2', '4', '2026-11-25 10:12:50', '2026-12-02 10:12:50', NULL, 'overdue', '0', '2026-11-27 03:12:50', '2026-11-27 03:12:50', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '0'),
-('9', '2', '2', '2026-11-27 13:47:11', '2026-11-27 17:00:00', NULL, 'cancelled', '0', '2026-11-27 06:47:11', '2026-11-27 14:18:22', 'pickup', '2026-11-27 17:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('10', '2', '4', '2026-11-27 21:28:13', '2026-11-28 13:00:00', NULL, 'cancelled', '0', '2026-11-27 14:28:13', '2026-11-28 06:49:04', 'pickup', '2026-11-28 13:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('11', '2', '12', '2026-11-29 17:00:00', '2026-12-06 17:00:00', NULL, 'active', '0', '2026-11-27 14:28:27', '2026-12-03 14:32:47', 'delivery', NULL, '15000', 'BKP261127734A19', '2026-11-29 17:00:00', 'virtual_account', '2026-11-27 21:28:39', 'Jl. Merdeka No. 1, Semarang', '2026-11-28 00:28:27', '1'),
-('12', '2', '12', '2026-11-29 17:00:00', '2026-12-06 17:00:00', NULL, 'active', '0', '2026-11-27 14:37:17', '2026-12-03 14:32:47', 'delivery', NULL, '15000', 'BKP261127A277E3', '2026-11-29 17:00:00', 'virtual_account', '2026-11-27 21:39:32', 'jl.merdeka, candisari, semarang', '2026-11-28 00:37:17', '1'),
-('13', '2', '6', '2026-11-27 21:42:55', '2026-12-06 17:00:00', NULL, 'cancelled', '0', '2026-11-27 14:42:55', '2026-11-28 04:44:56', 'delivery', NULL, '15000', 'BKP261127E71161', '2026-11-29 17:00:00', NULL, NULL, 'Jl. Merdeka No. 1, candisari, semarang', '2026-11-28 00:42:55', '1'),
-('14', '2', '6', '2026-11-27 21:55:31', '2026-11-28 13:00:00', NULL, 'cancelled', '0', '2026-11-27 14:55:31', '2026-11-28 06:49:04', 'pickup', '2026-11-28 13:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('15', '2', '2', '2026-11-27 21:55:58', '2026-11-28 13:00:00', NULL, 'cancelled', '0', '2026-11-27 14:55:58', '2026-11-28 06:49:04', 'pickup', '2026-11-28 13:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1'),
-('16', '2', '4', '2026-12-03 21:52:33', '2026-12-31 17:00:00', NULL, 'active', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Merdeka No. 15, Semarang', NULL, '1'),
-('17', '2', '6', '2026-12-03 21:52:33', '2026-12-10 17:00:00', NULL, 'active', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Merdeka No. 15, Semarang', NULL, '1'),
-('18', '2', '8', '2026-12-03 21:52:33', '2026-12-10 17:00:00', NULL, 'awaiting_payment', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'delivery', NULL, '15000', NULL, NULL, NULL, NULL, 'Jl. Merdeka No. 15, Semarang', '2027-01-02 21:52:33', '1'),
-('19', '2', '11', '2026-11-26 22:32:30', '2026-12-03 22:32:30', '2026-12-03 22:32:30', 'returned', '0', '2026-12-03 15:32:30', '2026-12-03 15:32:30', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1');
+INSERT INTO `borrowings` (`id`, `user_id`, `book_id`, `borrowed_at`, `due_date`, `returned_at`, `status`, `renew_count`, `created_at`, `updated_at`, `fulfillment_method`, `pickup_deadline`, `shipping_fee`, `receipt_no`, `estimated_delivery`, `payment_method`, `paid_at`, `delivery_address`, `payment_deadline`, `history_visible`, `admin_note`, `courier_handed_at`) VALUES
+('1', '2', '1', '2026-11-13 00:28:26', '2026-11-20 00:28:26', NULL, 'overdue', '0', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('2', '3', '5', '2026-11-20 00:28:26', '2026-11-27 00:28:26', NULL, 'overdue', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('3', '4', '9', '2026-11-09 00:28:26', '2026-11-16 00:28:26', '2026-11-16 00:28:26', 'returned', '0', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('4', '3', '5', '2026-11-23 03:16:23', '2026-11-30 03:16:23', NULL, 'overdue', '0', '2026-11-23 03:16:23', '2026-11-23 03:16:23', NULL, NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('5', '2', '2', '2026-11-27 09:22:55', '2026-11-27 17:00:00', NULL, 'cancelled', '0', '2026-11-27 02:22:55', '2026-11-27 14:18:22', 'pickup', '2026-11-27 17:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('6', '2', '12', '2026-11-29 17:00:00', '2026-12-06 17:00:00', '2026-12-04 23:32:03', 'returned', '0', '2026-11-27 02:24:55', '2026-12-03 14:32:47', 'delivery', NULL, '15000', 'BKP2611271F3CF9', '2026-11-29 17:00:00', 'qris', '2026-11-27 09:25:00', 'Jl. Merdeka No. 1', NULL, '1', NULL, NULL),
+('7', '2', '8', '2026-11-27 09:25:39', '2026-12-06 17:00:00', NULL, 'awaiting_payment', '0', '2026-11-27 02:25:39', '2026-11-27 02:25:39', 'delivery', NULL, '15000', 'BKP2611275664A4', '2026-11-29 17:00:00', NULL, NULL, 'Jl. Merdeka No. 1', NULL, '1', NULL, NULL),
+('8', '2', '4', '2026-11-25 10:12:50', '2026-12-02 10:12:50', NULL, 'overdue', '0', '2026-11-27 03:12:50', '2026-11-27 03:12:50', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '0', NULL, NULL),
+('9', '2', '2', '2026-11-27 13:47:11', '2026-11-27 17:00:00', NULL, 'cancelled', '0', '2026-11-27 06:47:11', '2026-11-27 14:18:22', 'pickup', '2026-11-27 17:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('10', '2', '4', '2026-11-27 21:28:13', '2026-11-28 13:00:00', NULL, 'cancelled', '0', '2026-11-27 14:28:13', '2026-11-28 06:49:04', 'pickup', '2026-11-28 13:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('11', '2', '12', '2026-11-29 17:00:00', '2026-12-06 17:00:00', NULL, 'active', '0', '2026-11-27 14:28:27', '2026-12-03 14:32:47', 'delivery', NULL, '15000', 'BKP261127734A19', '2026-11-29 17:00:00', 'virtual_account', '2026-11-27 21:28:39', 'Jl. Merdeka No. 1, Semarang', '2026-11-28 00:28:27', '1', NULL, NULL),
+('12', '2', '12', '2026-11-29 17:00:00', '2026-12-06 17:00:00', NULL, 'active', '0', '2026-11-27 14:37:17', '2026-12-03 14:32:47', 'delivery', NULL, '15000', 'BKP261127A277E3', '2026-11-29 17:00:00', 'virtual_account', '2026-11-27 21:39:32', 'jl.merdeka, candisari, semarang', '2026-11-28 00:37:17', '1', NULL, NULL),
+('13', '2', '6', '2026-11-27 21:42:55', '2026-12-06 17:00:00', NULL, 'cancelled', '0', '2026-11-27 14:42:55', '2026-11-28 04:44:56', 'delivery', NULL, '15000', 'BKP261127E71161', '2026-11-29 17:00:00', NULL, NULL, 'Jl. Merdeka No. 1, candisari, semarang', '2026-11-28 00:42:55', '1', NULL, NULL),
+('14', '2', '6', '2026-11-27 21:55:31', '2026-11-28 13:00:00', NULL, 'cancelled', '0', '2026-11-27 14:55:31', '2026-11-28 06:49:04', 'pickup', '2026-11-28 13:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('15', '2', '2', '2026-11-27 21:55:58', '2026-11-28 13:00:00', NULL, 'cancelled', '0', '2026-11-27 14:55:58', '2026-11-28 06:49:04', 'pickup', '2026-11-28 13:00:00', '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('16', '2', '4', '2026-12-03 21:52:33', '2026-12-31 17:00:00', '2026-12-04 23:31:53', 'returned', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Merdeka No. 15, Semarang', NULL, '1', NULL, NULL),
+('17', '2', '6', '2026-12-03 21:52:33', '2026-12-10 17:00:00', '2026-12-04 23:29:08', 'returned', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Merdeka No. 15, Semarang', NULL, '1', NULL, NULL),
+('18', '2', '8', '2026-12-03 21:52:33', '2026-12-10 17:00:00', NULL, 'in_transit', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'delivery', NULL, '15000', 'GL261204233044BC9F', '2026-12-06 23:30:44', 'qris', '2026-12-04 23:30:44', 'Jl. Merdeka No. 15, Semarang', '2027-01-02 21:52:33', '1', NULL, NULL),
+('19', '2', '11', '2026-11-26 22:32:30', '2026-12-03 22:32:30', '2026-12-03 22:32:30', 'returned', '0', '2026-12-03 15:32:30', '2026-12-03 15:32:30', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
+('20', '3', '9', '2026-12-04 23:29:23', '2026-12-11 17:00:00', NULL, 'active', '0', '2026-12-04 23:29:23', '2026-12-04 23:29:23', 'sekolah', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Pahlawan No. 28, Semarang', NULL, '1', NULL, NULL);
 
 -- --------------------------------------------------------
 -- Struktur tabel `fines`

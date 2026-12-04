@@ -21,11 +21,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $method=$_POST['payment_method']??'';
         $bank=$_POST['bank']??'';
         $paidAt=(new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
-        $estimatedDelivery=(new DateTimeImmutable('now'))->modify('+2 days')->format('Y-m-d H:i:s');
         $receiptNo='GL'.date('ymdHis').strtoupper(bin2hex(random_bytes(2)));
-        execute("UPDATE borrowings SET payment_method=?,paid_at=?,estimated_delivery=?,receipt_no=?,status='in_transit' WHERE id=? AND user_id=? AND status='awaiting_payment'",[$method,$paidAt,$estimatedDelivery,$receiptNo,$id,$user['id']]);
-        flash('Pembayaran simulasi berhasil. Paket sedang disiapkan.');
-        redirect('member/pelacakan.php?id='.$id);
+        $paymentUpdate = pdo()->prepare("UPDATE borrowings SET payment_method=?,paid_at=?,receipt_no=?,status='courier_pending',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='awaiting_payment'");
+        $paymentUpdate->execute([$method,$paidAt,$receiptNo,$id,$user['id']]);
+        if ($paymentUpdate->rowCount() !== 1) {
+            flash('Pembayaran tidak dapat diproses karena status permintaan sudah berubah.', 'error');
+            redirect('member/peminjaman.php');
+        }
+        flash('Pembayaran simulasi berhasil. Permintaan menunggu admin menyerahkan paket kepada kurir.');
+        redirect('member/peminjaman.php');
     }
 }
 member_start('Pembayaran Peminjaman',$user,'peminjaman.php'); ?>
@@ -54,7 +58,8 @@ member_start('Pembayaran Peminjaman',$user,'peminjaman.php'); ?>
         <?php endif;?>
         <p><a href="<?=e(url('member/pembayaran.php?id='.$id.'&step=method'))?>">← Kembali ke pilihan metode</a></p>
     <?php endif;?>
-<?php elseif($item&&$item['status']==='cancelled'):?><p>Batas pembayaran tiga jam sudah lewat. Permintaan dihapus dan stok buku dikembalikan.</p>
+<?php elseif($item&&$item['status']==='cancelled'):?><p>Permintaan pengiriman dibatalkan. <?=!empty($item['admin_note'])?'Catatan admin: '.e($item['admin_note']):'Batas pembayaran tiga jam telah lewat dan stok buku dikembalikan.'?></p>
+<?php elseif($item&&$item['status']==='courier_pending'):?><p>Pembayaran tercatat. Paket menunggu admin menyerahkannya kepada kurir.</p>
 <?php elseif($item&&in_array($item['status'],['in_transit','active'],true)):?><p>Pembayaran sudah tercatat. <a href="<?=e(url('member/pelacakan.php?id='.$id))?>">Lihat pelacakan paket</a>.</p>
 <?php else:?><p>Transaksi tidak ditemukan.</p><?php endif;?></section>
 <style>

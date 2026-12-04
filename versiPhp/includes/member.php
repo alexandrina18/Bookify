@@ -31,7 +31,7 @@ function member_book_card(array $book): void {
     echo '</div><div class="member-book-info"><h3>'.e($book['title']).'</h3><p>'.e($book['author']).'</p><span class="member-availability '.((int)$book['available']>0?'in-stock':'out-stock').'">'.((int)$book['available']>0?'Tersedia':'Sedang dipinjam').'</span></div></a>';
 }
 function member_borrowing_badge(string $status): string {
-    $labels=['active'=>'Ongoing','overdue'=>'Terlambat','returned'=>'Dikembalikan','pickup_pending'=>'Menunggu diambil','awaiting_payment'=>'Menunggu pembayaran','in_transit'=>'Dalam perjalanan','cancelled'=>'Dibatalkan'];
+    $labels=['active'=>'Ongoing','overdue'=>'Terlambat','returned'=>'Dikembalikan','pickup_pending'=>'Menunggu konfirmasi admin','awaiting_payment'=>'Menunggu pembayaran','courier_pending'=>'Menunggu diserahkan ke kurir','in_transit'=>'Dalam perjalanan','cancelled'=>'Dibatalkan'];
     return '<span class="badge badge-'.e($status).'">'.e($labels[$status]??ucfirst($status)).'</span>';
 }
 

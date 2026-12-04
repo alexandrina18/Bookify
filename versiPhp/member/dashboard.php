@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__.'/../includes/member.php'; $user=require_login(); if($user['role']==='admin') redirect('admin/dashboard.php');refresh_overdue_borrowings((int)$user['id']);
-$activeLoans=rows('SELECT br.*,b.title,b.book_id FROM borrowings br JOIN books b ON b.id=br.book_id WHERE br.user_id=? AND br.status IN ("active","overdue","pickup_pending","in_transit","awaiting_payment") ORDER BY br.due_date ASC',[$user['id']]);
+$activeLoans=rows('SELECT br.*,b.title,b.book_id FROM borrowings br JOIN books b ON b.id=br.book_id WHERE br.user_id=? AND br.status IN ("active","overdue","pickup_pending","awaiting_payment","courier_pending","in_transit") ORDER BY br.due_date ASC',[$user['id']]);
 $overdueCount=one('SELECT COUNT(*) as count FROM borrowings WHERE user_id=? AND status="overdue"',[$user['id']])['count']??0;
 $student=one('SELECT * FROM users WHERE id=?',[$user['id']]);
 $unpaidFines=rows('SELECT f.*,br.borrowed_at,b.title FROM fines f JOIN borrowings br ON br.id=f.borrowing_id JOIN books b ON b.id=br.book_id WHERE f.user_id=? AND f.status="unpaid"',[$user['id']]);

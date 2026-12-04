@@ -22,44 +22,63 @@ $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
 $dueDate = $now->modify('+7 days')->setTime(17, 0);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $fulfillmentMethod = $_POST['fulfillment_method'] ?? 'pickup';
+    if (!in_array($fulfillmentMethod, ['pickup', 'delivery'], true)) {
+        flash('Pilih metode penerimaan buku yang valid.', 'error');
+        redirect('member/katalog.php');
+    }
+
     if (!$book || (int)$book['available'] < 1) {
         flash('Buku tidak tersedia untuk dipinjam.', 'error');
         redirect('member/katalog.php');
     }
 
-    // Cek batas pinjaman siswa (maksimal 3 buku)
-    $activeCount = count_of('borrowings', 'user_id=? AND status IN ("active","overdue")', [$user['id']]);
+    $activeCount = count_of('borrowings', 'user_id=? AND status IN ("active","overdue","pickup_pending","awaiting_payment","courier_pending","in_transit")', [$user['id']]);
     if ($activeCount >= 3) {
         flash('Batas peminjaman maksimal 3 buku. Selesaikan peminjaman sebelumnya terlebih dahulu.', 'error');
         redirect('member/peminjaman.php');
     }
 
-    // Cek denda belum lunas
     $hasUnpaidFine = count_of('fines', 'user_id=? AND status="unpaid"', [$user['id']]);
     if ($hasUnpaidFine > 0) {
         flash('Anda memiliki denda yang belum dibayar. Silakan lunasi denda sebelum meminjam.', 'error');
         redirect('member/denda.php');
     }
 
-    pdo()->beginTransaction();
+    $db = pdo();
+    $db->beginTransaction();
     try {
-        execute(
-            'INSERT INTO borrowings(user_id, book_id, borrowed_at, due_date, status, fulfillment_method, delivery_address) VALUES(?,?,?,?,"active","sekolah",?)',
-            [
-                $user['id'],
-                $book['id'],
-                $now->format('Y-m-d H:i:s'),
-                $dueDate->format('Y-m-d H:i:s'),
-                $studentAddress
-            ]
-        );
-        execute('UPDATE books SET available = available - 1 WHERE id=? AND available > 0', [$book['id']]);
-        pdo()->commit();
+        $reserveBook = $db->prepare('UPDATE books SET available=available-1 WHERE id=? AND available>0');
+        $reserveBook->execute([$book['id']]);
+        if ($reserveBook->rowCount() !== 1) {
+            $db->rollBack();
+            flash('Buku baru saja tidak tersedia untuk dipinjam.', 'error');
+            redirect('member/katalog.php');
+        }
 
-        flash('Peminjaman buku berhasil dicatat untuk ' . $studentName . ' (' . $studentClass . '). Harap kembalikan sebelum ' . date_id($dueDate->format('Y-m-d H:i:s'), false) . '.');
+        if ($fulfillmentMethod === 'delivery') {
+            $paymentDeadline = $now->modify('+3 hours')->format('Y-m-d H:i:s');
+            execute(
+                'INSERT INTO borrowings(user_id,book_id,due_date,status,fulfillment_method,delivery_address,shipping_fee,payment_deadline) VALUES(?,?,?,"awaiting_payment","delivery",?,15000,?)',
+                [$user['id'], $book['id'], $dueDate->format('Y-m-d H:i:s'), $studentAddress, $paymentDeadline]
+            );
+            $db->commit();
+            flash('Permintaan pengiriman tercatat. Selesaikan pembayaran sebelum ' . date_id($paymentDeadline, true) . '.');
+            redirect('member/peminjaman.php');
+        }
+
+        $pickupDeadline = next_pickup_deadline($now)->format('Y-m-d H:i:s');
+        execute(
+            'INSERT INTO borrowings(user_id,book_id,due_date,status,fulfillment_method,pickup_deadline,delivery_address) VALUES(?,?,?,"pickup_pending","pickup",?,?)',
+            [$user['id'], $book['id'], $dueDate->format('Y-m-d H:i:s'), $pickupDeadline, $studentAddress]
+        );
+        $db->commit();
+        flash('Permintaan ambil di tempat tercatat. Tunggu konfirmasi admin; masa pinjam 7 hari dimulai setelah disetujui.');
         redirect('member/peminjaman.php');
     } catch (Throwable $error) {
-        pdo()->rollBack();
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
         throw $error;
     }
 }
@@ -89,7 +108,7 @@ member_start('Detail Peminjaman', $user, 'katalog.php');
                 <div style="display:flex;gap:12px;font-size:13px;flex-wrap:wrap;">
                     <span class="badge badge-active"><?= (int)$book['available'] ?> eksemplar tersedia</span>
                     <span class="badge" style="background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;">Durasi Pinjam: 7 Hari</span>
-                    <span class="badge" style="background:#fef3c7;color:#92400e;">Jatuh Tempo: <?= date_id($dueDate->format('Y-m-d H:i:s'), false) ?></span>
+                    <span class="badge" style="background:#fef3c7;color:#92400e;">Masa pinjam 7 hari dimulai setelah persetujuan admin / estimasi tiba</span>
                 </div>
             </div>
         </div>
@@ -137,6 +156,14 @@ member_start('Detail Peminjaman', $user, 'katalog.php');
 
         <form method="post" id="loan-confirm-form">
             <input type="hidden" name="book_id" value="<?= (int)$book['id'] ?>">
+            <div class="form-row" style="margin-bottom:16px;">
+                <label for="fulfillment-method">Metode penerimaan buku</label>
+                <select id="fulfillment-method" name="fulfillment_method" required>
+                    <option value="pickup">Ambil langsung di perpustakaan</option>
+                    <option value="delivery">Dikirim ke alamat terdaftar · biaya Rp 15.000</option>
+                </select>
+                <small class="muted">Ambil langsung menunggu persetujuan admin; masa pinjam dimulai setelah disetujui. Untuk pengiriman, pembayaran diproses terlebih dahulu sebelum admin menyerahkan paket ke kurir atau membatalkan dengan catatan.</small>
+            </div>
             <div class="detail-pinjam-actions">
                 <button type="submit" <?= ((int)$book['available'] < 1 ? 'disabled' : '') ?> class="btn btn-primary">
                     Konfirmasi Peminjaman Buku

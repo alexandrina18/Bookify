@@ -302,6 +302,7 @@ textarea {
 .badge-pending,
 .badge-pickup_pending,
 .badge-awaiting_payment,
+.badge-courier_pending,
 .badge-in_transit {
   color: #b45309;
   background: #fffbeb;
@@ -367,6 +368,37 @@ textarea {
   padding: 18px 22px;
   margin: 0;
   border-bottom: 1px solid var(--border);
+}
+
+.delivery-queue > p {
+  margin: 0;
+  padding: 14px 22px 0;
+}
+
+.delivery-actions {
+  display: grid;
+  gap: 10px;
+  min-width: 220px;
+}
+
+.delivery-cancel-form {
+  display: grid;
+  gap: 6px;
+}
+
+.delivery-cancel-form label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delivery-cancel-form textarea {
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
 }
 
 table {
@@ -1491,6 +1523,13 @@ body:has(.member-app) > .navbar {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.member-admin-note {
+  display: inline-block;
+  margin-top: 4px;
+  color: #b91c1c;
+  white-space: normal;
 }
 
 .renew-button,

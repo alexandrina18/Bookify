@@ -136,6 +136,15 @@ SQL);
             throw new RuntimeException('Tabel ' . $table . ' tidak ditemukan. Import bookify_mysql.sql ke database bookify terlebih dahulu.');
         }
     }
+    $borrowingColumns = ['admin_note', 'courier_handed_at'];
+    $columnCheck = $db->prepare('SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?');
+    foreach ($borrowingColumns as $column) {
+        $columnCheck->execute(['borrowings', $column]);
+        if ((int)$columnCheck->fetchColumn() !== 1) {
+            $type = $column === 'courier_handed_at' ? 'DATETIME NULL' : 'TEXT NULL';
+            $db->exec("ALTER TABLE borrowings ADD COLUMN {$column} {$type}");
+        }
+    }
 }
 
 function initialise_database(PDO $db): void
@@ -164,6 +173,7 @@ CREATE TABLE IF NOT EXISTS borrowings (
     status TEXT NOT NULL DEFAULT 'active', renew_count INTEGER NOT NULL DEFAULT 0,
     fulfillment_method TEXT, pickup_deadline TEXT, shipping_fee INTEGER NOT NULL DEFAULT 0,
     receipt_no TEXT, estimated_delivery TEXT, payment_method TEXT, paid_at TEXT, delivery_address TEXT, payment_deadline TEXT,
+    admin_note TEXT, courier_handed_at TEXT,
     history_visible INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id), FOREIGN KEY (book_id) REFERENCES books(id)
@@ -231,6 +241,9 @@ SQL);
 
     $borrowingColumns = array_column($db->query('PRAGMA table_info(borrowings)')->fetchAll(), 'name');
     foreach (['fulfillment_method'=>'TEXT','pickup_deadline'=>'TEXT','shipping_fee'=>'INTEGER NOT NULL DEFAULT 0','receipt_no'=>'TEXT','estimated_delivery'=>'TEXT','payment_method'=>'TEXT','paid_at'=>'TEXT','delivery_address'=>'TEXT','payment_deadline'=>'TEXT'] as $column=>$definition) {
+        if (!in_array($column, $borrowingColumns, true)) { $db->exec("ALTER TABLE borrowings ADD COLUMN {$column} {$definition}"); }
+    }
+    foreach (['admin_note'=>'TEXT','courier_handed_at'=>'TEXT'] as $column=>$definition) {
         if (!in_array($column, $borrowingColumns, true)) { $db->exec("ALTER TABLE borrowings ADD COLUMN {$column} {$definition}"); }
     }
     if (!in_array('history_visible', $borrowingColumns, true)) { $db->exec('ALTER TABLE borrowings ADD COLUMN history_visible INTEGER NOT NULL DEFAULT 1'); }
@@ -593,7 +606,8 @@ function rupiah(int|float $number): string
 
 function status_badge(string $status): string
 {
-    return '<span class="badge badge-' . e($status) . '">' . e(ucfirst($status)) . '</span>';
+    $labels = ['courier_pending' => 'Menunggu diserahkan ke kurir'];
+    return '<span class="badge badge-' . e($status) . '">' . e($labels[$status] ?? ucfirst($status)) . '</span>';
 }
 
 function date_id(?string $value, bool $withTime = false): string

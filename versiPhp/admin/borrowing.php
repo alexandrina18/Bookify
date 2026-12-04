@@ -3,23 +3,84 @@ require_once __DIR__ . '/../includes/member.php';
 require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['handoff_delivery'])) {
+        $id = (int)$_POST['handoff_delivery'];
+        $estimatedDelivery = (new DateTimeImmutable('now'))->modify('+2 days')->format('Y-m-d H:i:s');
+        $handoff = pdo()->prepare("UPDATE borrowings SET status='in_transit',courier_handed_at=CURRENT_TIMESTAMP,estimated_delivery=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='courier_pending' AND fulfillment_method='delivery'");
+        $handoff->execute([$estimatedDelivery, $id]);
+        flash($handoff->rowCount() === 1 ? 'Paket telah diserahkan kepada kurir.' : 'Permintaan pengiriman tidak lagi menunggu penyerahan.', $handoff->rowCount() === 1 ? 'success' : 'error');
+        redirect('admin/borrowing.php');
+    }
+
+    if (isset($_POST['cancel_delivery'])) {
+        $id = (int)$_POST['cancel_delivery'];
+        $note = trim($_POST['admin_note'] ?? '');
+        if ($note === '') {
+            flash('Catatan pembatalan wajib diisi agar dapat dilihat user.', 'error');
+            redirect('admin/borrowing.php');
+        }
+
+        $db = pdo();
+        $db->beginTransaction();
+        try {
+            $cancel = $db->prepare("UPDATE borrowings SET status='cancelled',admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='courier_pending' AND fulfillment_method='delivery'");
+            $cancel->execute([$note, $id]);
+            if ($cancel->rowCount() !== 1) {
+                $db->rollBack();
+                flash('Permintaan pengiriman tidak lagi menunggu penyerahan.', 'error');
+                redirect('admin/borrowing.php');
+            }
+            $borrowing = one('SELECT book_id FROM borrowings WHERE id=?', [$id]);
+            execute('UPDATE books SET available=available+1 WHERE id=?', [$borrowing['book_id']]);
+            $db->commit();
+            flash('Permintaan pengiriman dibatalkan. Catatan admin tersedia di akun user.');
+        } catch (Throwable $error) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $error;
+        }
+        redirect('admin/borrowing.php');
+    }
+
     if (isset($_POST['confirm_pickup'])) {
         $reservation = one("SELECT * FROM borrowings WHERE id=? AND status='pickup_pending'", [(int)$_POST['confirm_pickup']]);
         if (!$reservation) {
             flash('Permintaan ambil langsung tidak ditemukan.', 'error');
         } elseif (strtotime($reservation['pickup_deadline']) < time()) {
-            execute("UPDATE borrowings SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=?", [$reservation['id']]);
-            execute('UPDATE books SET available=available+1 WHERE id=?', [$reservation['book_id']]);
-            flash('Batas ambil sudah lewat. Permintaan dibatalkan.', 'error');
+            $db = pdo();
+            $db->beginTransaction();
+            try {
+                $expire = $db->prepare("UPDATE borrowings SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pickup_pending'");
+                $expire->execute([$reservation['id']]);
+                if ($expire->rowCount() === 1) {
+                    execute('UPDATE books SET available=available+1 WHERE id=?', [$reservation['book_id']]);
+                    $db->commit();
+                    flash('Batas ambil sudah lewat. Permintaan dibatalkan.', 'error');
+                } else {
+                    $db->rollBack();
+                    flash('Permintaan ambil langsung sudah diproses.', 'error');
+                }
+            } catch (Throwable $error) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+                throw $error;
+            }
         } elseif (count_of('fines', 'user_id=? AND status="unpaid"', [$reservation['user_id']])) {
             flash('Siswa masih memiliki denda yang belum dibayar.', 'error');
-        } elseif (count_of('borrowings', 'user_id=? AND status IN ("active","overdue")', [$reservation['user_id']]) >= 3) {
+        } elseif (count_of('borrowings', 'user_id=? AND id<>? AND status IN ("active","overdue","pickup_pending","awaiting_payment","courier_pending","in_transit")', [$reservation['user_id'], $reservation['id']]) >= 3) {
             flash('Batas peminjaman siswa maksimal 3 buku.', 'error');
         } else {
             $start = new DateTimeImmutable('now');
             $due = $start->modify('+7 days')->setTime(17, 0);
-            execute("UPDATE borrowings SET status='active',borrowed_at=?,due_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=?", [$start->format('Y-m-d H:i:s'), $due->format('Y-m-d H:i:s'), $reservation['id']]);
-            flash('Pengambilan buku dikonfirmasi. Masa pinjam 7 hari dimulai sekarang.');
+            $approve = pdo()->prepare("UPDATE borrowings SET status='active',borrowed_at=?,due_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pickup_pending' AND pickup_deadline>?");
+            $approve->execute([$start->format('Y-m-d H:i:s'), $due->format('Y-m-d H:i:s'), $reservation['id'], $start->format('Y-m-d H:i:s')]);
+            if ($approve->rowCount() === 1) {
+                flash('Pengambilan buku dikonfirmasi. Status kini Ongoing dan masa pinjam 7 hari dimulai sekarang.');
+            } else {
+                flash('Permintaan sudah kedaluwarsa atau diproses admin lain. Muat ulang halaman.', 'error');
+            }
         }
         redirect('admin/borrowing.php');
     }
@@ -38,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('Buku tidak tersedia untuk dipinjam.', 'error');
     } elseif (count_of('fines', 'user_id=? AND status="unpaid"', [$member['id']])) {
         flash('Siswa masih memiliki denda yang belum lunas.', 'error');
-    } elseif (count_of('borrowings', 'user_id=? AND status IN ("active","overdue")', [$member['id']]) >= 3) {
+    } elseif (count_of('borrowings', 'user_id=? AND status IN ("active","overdue","pickup_pending","awaiting_payment","courier_pending","in_transit")', [$member['id']]) >= 3) {
         flash('Batas peminjaman maksimal 3 buku untuk setiap siswa.', 'error');
     } else {
         $dueDate = date('Y-m-d H:i:s', strtotime('+7 days 17:00:00'));
@@ -58,6 +119,7 @@ foreach ($pickupUsers as $pickupUser) {
 }
 
 $pickupRequests = rows("SELECT br.*,u.name,u.member_id,u.nis,u.kelas,b.title,b.book_id FROM borrowings br JOIN users u ON u.id=br.user_id JOIN books b ON b.id=br.book_id WHERE br.status='pickup_pending' ORDER BY br.pickup_deadline");
+$deliveryRequests = rows("SELECT br.*,u.name,u.member_id,u.nis,u.kelas,b.title,b.book_id FROM borrowings br JOIN users u ON u.id=br.user_id JOIN books b ON b.id=br.book_id WHERE br.status='courier_pending' AND br.fulfillment_method='delivery' ORDER BY br.paid_at");
 
 $filterMember = trim($_GET['member_id'] ?? '');
 $filterBook = trim($_GET['book_id'] ?? '');
@@ -175,7 +237,7 @@ function detectStudentInfo() {
 
 <?php if ($pickupRequests): ?>
 <section class="card table-card" style="margin-bottom:24px;">
-    <h2>Konfirmasi Ambil Buku Siswa</h2>
+    <h2>Permintaan Ambil di Tempat Menunggu Konfirmasi</h2>
     <table>
         <thead>
             <tr>
@@ -200,8 +262,48 @@ function detectStudentInfo() {
                 <td>
                     <form method="post">
                         <input type="hidden" name="confirm_pickup" value="<?= (int)$request['id'] ?>">
-                        <button class="success">Konfirmasi Buku Diambil</button>
+                        <button class="success">Setujui Peminjaman</button>
                     </form>
+                </td>
+            </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+<?php endif; ?>
+
+<?php if ($deliveryRequests): ?>
+<section class="card table-card delivery-queue" style="margin-bottom:24px;">
+    <h2>Pengiriman Menunggu Tindakan Admin</h2>
+    <p class="muted">Setelah pembayaran user tercatat, serahkan paket ke kurir atau batalkan dengan catatan yang akan tampil di akun user.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Siswa</th>
+                <th>Buku</th>
+                <th>Alamat pengiriman</th>
+                <th>Pembayaran / estimasi</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($deliveryRequests as $request): ?>
+            <tr>
+                <td><b><?= e($request['name']) ?></b><br><small><?= e($request['kelas'] ?? '-') ?> · NIM: <?= e($request['nis'] ?? $request['member_id']) ?></small></td>
+                <td><b><?= e($request['title']) ?></b><br><small><?= e($request['book_id']) ?></small></td>
+                <td><?= e($request['delivery_address'] ?? '-') ?></td>
+                <td><?= date_id($request['paid_at'], true) ?><br><small>Estimasi dihitung setelah diserahkan ke kurir</small></td>
+                <td>
+                    <div class="delivery-actions">
+                        <form method="post">
+                            <button type="submit" class="success" name="handoff_delivery" value="<?= (int)$request['id'] ?>">Serahkan ke kurir</button>
+                        </form>
+                        <form method="post" class="delivery-cancel-form">
+                            <label for="admin-note-<?= (int)$request['id'] ?>">Catatan pembatalan untuk user</label>
+                            <textarea id="admin-note-<?= (int)$request['id'] ?>" name="admin_note" rows="2" required maxlength="1000" placeholder="Jelaskan alasan pembatalan"></textarea>
+                            <button type="submit" class="danger" name="cancel_delivery" value="<?= (int)$request['id'] ?>">Batalkan pengiriman</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             <?php endforeach; ?>
@@ -244,8 +346,8 @@ function detectStudentInfo() {
                     <b><?= e($row['title']) ?></b>
                     <br><small class="muted"><?= e($row['book_id']) ?></small>
                 </td>
-                <td><?= date_id($row['borrowed_at']) ?></td>
-                <td><?= date_id($row['due_date']) ?></td>
+                <td><?= in_array($row['status'], ['active', 'overdue', 'returned'], true) ? date_id($row['borrowed_at']) : '—' ?></td>
+                <td><?= in_array($row['status'], ['active', 'overdue', 'returned'], true) ? date_id($row['due_date']) : '—' ?></td>
                 <td><?= status_badge($row['status']) ?></td>
             </tr>
             <?php endforeach; ?>
