@@ -105,18 +105,18 @@ $kelasList = rows("SELECT DISTINCT kelas FROM users WHERE role = 'member' AND ke
 page_head('Data Siswa SMA GLITZ', true);
 admin_heading('Data Siswa SMA GLITZ', 'Kelola profil, password, dan status akun siswa.');
 ?>
-<div class="card" style="margin-bottom:20px;border-left:4px solid #765238;background:#fffdfa;">
+<div class="card" style="margin-bottom:20px;border-left:4px solid #db2777;background:#ffffff;">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
         <div style="display:flex;align-items:center;gap:14px;">
-            <img src="<?= e(url('assets/sma-glitz-logo.jpg')) ?>" alt="Logo SMA GLITZ" style="width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff;padding:3px;border:1px solid #e2e8f0;box-shadow:0 3px 8px rgba(0,0,0,0.08);flex-shrink:0;">
+            <img src="<?= e(url('assets/sma-glitz-logo.jpg')) ?>" alt="Logo SMA GLITZ" style="width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff;padding:3px;border:1px solid #f3e1ea;box-shadow:0 3px 8px rgba(219,39,119,0.08);flex-shrink:0;">
             <div>
-                <h3 style="margin:0 0 4px 0;font-size:16px;color:#38291f;">Master Data Siswa SMA GLITZ</h3>
+                <h3 style="margin:0 0 4px 0;font-size:16px;color:#4a0d2b;">Master Data Siswa SMA GLITZ</h3>
                 <p class="muted" style="margin:0;font-size:13px;">
                     Direktori data lengkap siswa untuk keperluan peminjaman buku perpustakaan secara otomatis tanpa input alamat manual.
                 </p>
             </div>
         </div>
-        <span class="badge" style="background:#f5ede1;color:#765238;border:1px solid #d4c2aa;padding:6px 14px;font-size:12px;font-weight:700;">
+        <span class="badge" style="background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;padding:6px 14px;font-size:12px;font-weight:700;">
             Total Terdaftar: <?= count($students) ?> Siswa
         </span>
     </div>
@@ -169,11 +169,11 @@ admin_heading('Data Siswa SMA GLITZ', 'Kelola profil, password, dan status akun 
             ?>
             <tr>
                 <td>
-                    <strong style="color:#765238;font-size:13px;"><?= e($row['nis'] ?? $row['member_id']) ?></strong>
+                    <strong style="color:#be185d;font-size:13px;"><?= e($row['nis'] ?? $row['member_id']) ?></strong>
                     <br><small class="muted"><?= e($row['member_id']) ?></small>
                 </td>
                 <td>
-                    <b style="color:#2c2018;font-size:13px;"><?= e($row['name']) ?></b>
+                    <b style="color:#4a0d2b;font-size:13px;"><?= e($row['name']) ?></b>
                     <br><small class="muted"><?= e(($row['gender'] ?? '') === 'female' ? 'Perempuan' : 'Laki-laki') ?></small>
                 </td>
                 <td>
@@ -181,10 +181,10 @@ admin_heading('Data Siswa SMA GLITZ', 'Kelola profil, password, dan status akun 
                         <?= e($k) ?>
                     </span>
                 </td>
-                <td style="max-width:240px;font-size:12px;color:#4a3f35;">
+                <td style="max-width:240px;font-size:12px;color:#334155;">
                     <?= e($row['address'] ?: 'Alamat belum diatur') ?>
                 </td>
-                <td style="color:#4a3f35;"><?= e($row['phone'] ?: '-') ?></td>
+                <td style="color:#334155;"><?= e($row['phone'] ?: '-') ?></td>
                 <td><small class="muted"><?= e($row['email']) ?></small></td>
                 <td>
                     <?php if ((int)$row['active_borrowings'] > 0): ?>

@@ -5,7 +5,8 @@ function page_head(string $title, bool $admin = false): void
 {
     $fullTitle = e($title) . ' · ' . APP_NAME;
     echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
-    echo '<title>' . $fullTitle . '</title><link rel="stylesheet" href="' . e(url('assets/style.css')) . '"></head><body>';
+    $cssVer = @filemtime(__DIR__ . '/../assets/style.css') ?: '2';
+    echo '<title>' . $fullTitle . '</title><link rel="stylesheet" href="' . e(url('assets/style.css')) . '?v=' . e((string)$cssVer) . '"></head><body>';
     if ($admin) { admin_nav(); } else { public_nav(); }
     $flash = pull_flash();
     if ($flash) { echo '<div class="flash ' . e($flash['type']) . '">' . e($flash['message']) . '</div>'; }

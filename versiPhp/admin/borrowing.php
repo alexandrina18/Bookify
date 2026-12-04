@@ -129,23 +129,23 @@ admin_heading('Peminjaman Buku', 'Pilih nama siswa, alamat dan identitas akan ot
         </div>
 
         <!-- Box Deteksi Otomatis Data Siswa (Tampil saat nama siswa dipilih) -->
-        <div id="detectedStudentBox" style="display:none;background:#f8faff;border:1px solid #dbeafe;border-radius:10px;padding:14px 18px;margin-bottom:18px;">
-            <div style="font-size:12px;font-weight:700;color:#1e40af;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+        <div id="detectedStudentBox" style="display:none;background:#fff9fb;border:1px solid #fbcfe8;border-radius:12px;padding:16px 18px;margin-bottom:18px;">
+            <div style="font-size:12px;font-weight:700;color:#9d174d;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f3e1ea;padding-bottom:6px;">
                 <span>DATA SISWA TERVERIFIKASI</span>
-                <span style="font-size:11px;background:#10b98120;color:#059669;padding:2px 8px;border-radius:99px;font-weight:700;">SMA GLITZ</span>
+                <span style="font-size:11px;background:#ecfdf5;color:#047857;padding:2px 8px;border-radius:99px;font-weight:700;">SMA GLITZ</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;font-size:13px;">
                 <div>
-                    <span style="color:#64748b;font-size:11px;display:block;">NAMA SISWA</span>
-                    <strong id="detName" style="color:#0f172a;font-size:14px;">-</strong>
+                    <span style="color:#8a6477;font-size:11px;display:block;">NAMA SISWA</span>
+                    <strong id="detName" style="color:#4a0d2b;font-size:14px;">-</strong>
                 </div>
                 <div>
-                    <span style="color:#64748b;font-size:11px;display:block;">NIM &amp; KELAS</span>
-                    <span id="detNisKelas" style="color:#2563eb;font-weight:700;">-</span>
+                    <span style="color:#8a6477;font-size:11px;display:block;">NIM &amp; KELAS</span>
+                    <span id="detNisKelas" style="color:#db2777;font-weight:700;">-</span>
                 </div>
                 <div>
-                    <span style="color:#64748b;font-size:11px;display:block;">NO. TELEPON / WA</span>
-                    <span id="detPhone" style="color:#334155;">-</span>
+                    <span style="color:#8a6477;font-size:11px;display:block;">NO. TELEPON / WA</span>
+                    <span id="detPhone" style="color:#52293e;">-</span>
                 </div>
             </div>
         </div>
