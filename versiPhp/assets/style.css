@@ -1859,7 +1859,6 @@ body:has(.admin-main) .sidebar .brand-logo {
 .sidebar nav {
   display: grid;
   gap: 3px;
-  overflow-y: auto;
 }
 
 .sidebar nav a {

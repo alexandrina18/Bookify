@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__.'/../includes/member.php';$user=require_login();if($user['role']==='admin')redirect('admin/dashboard.php');
+require_once __DIR__.'/../includes/member.php';
+$user=require_login();if($user['role']==='admin')redirect('admin/dashboard.php');
 expire_unpaid_delivery_requests((int)$user['id']);
 $id=(int)($_GET['id']??$_POST['id']??0);$item=one('SELECT br.*,b.title,b.book_id FROM borrowings br JOIN books b ON b.id=br.book_id WHERE br.id=? AND br.user_id=? AND br.fulfillment_method="delivery"',[$id,$user['id']]);
 $step=$_GET['step']??'method';
@@ -21,13 +22,15 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $method=$_POST['payment_method']??'';
         $bank=$_POST['bank']??'';
         $paidAt=(new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
+        $estimatedDelivery = (new DateTimeImmutable('now'))->modify('+2 days')->format('Y-m-d H:i:s');
         $receiptNo='GL'.date('ymdHis').strtoupper(bin2hex(random_bytes(2)));
-        $paymentUpdate = pdo()->prepare("UPDATE borrowings SET payment_method=?,paid_at=?,receipt_no=?,status='courier_pending',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='awaiting_payment'");
-        $paymentUpdate->execute([$method,$paidAt,$receiptNo,$id,$user['id']]);
+        $paymentUpdate = pdo()->prepare("UPDATE borrowings SET payment_method=?,paid_at=?,receipt_no=?,status='courier_pending',estimated_delivery=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='awaiting_payment'");
+        $paymentUpdate->execute([$method,$paidAt,$receiptNo,$estimatedDelivery,$id,$user['id']]);
         if ($paymentUpdate->rowCount() !== 1) {
             flash('Pembayaran tidak dapat diproses karena status permintaan sudah berubah.', 'error');
             redirect('member/peminjaman.php');
         }
+
         flash('Pembayaran simulasi berhasil. Permintaan menunggu admin menyerahkan paket kepada kurir.');
         redirect('member/peminjaman.php');
     }
@@ -39,7 +42,7 @@ member_start('Pembayaran Peminjaman',$user,'peminjaman.php'); ?>
         <h1>Pilih metode pembayaran</h1>
         <p><?=e($item['title'])?> · Biaya ekspedisi <b><?=rupiah((int)$item['shipping_fee'])?></b></p>
         <p>Selesaikan pembayaran sebelum <?=date_id($item['payment_deadline'],true)?>.</p>
-        <form method="post"><input type="hidden" name="id" value="<?=$id?>"><input type="hidden" name="action" value="select_method"><label class="payment-choice"><input type="radio" name="payment_method" value="qris" required> <span><b>QRIS</b><small>Scan QRIS untuk pembayaran cepat</small></span></label><label class="payment-choice"><input type="radio" name="payment_method" value="virtual_account" required> <span><b>Bank Virtual Account</b><small>Pilih bank dan transfer ke VA</small></span></label><button type="submit" class="btn btn-primary">Lanjut</button></form>
+        <form method="post"><input type="hidden" name="id" value="<?=$id?>"><input type="hidden" name="action" value="select_method"><label class="payment-choice"><input type="radio" name="payment_method" value="qris" required> <span><b>QRIS</b></span></label><label class="payment-choice"><input type="radio" name="payment_method" value="virtual_account" required> <span><b>Bank Virtual Account</b></span></label><button type="submit" class="btn btn-primary">Lanjut</button></form>
     <?php elseif($step==='details'):?>
         <h1>Detail Pembayaran</h1>
         <p><?=e($item['title'])?> · Total: <b><?=rupiah((int)$item['shipping_fee'])?></b></p>
@@ -56,7 +59,7 @@ member_start('Pembayaran Peminjaman',$user,'peminjaman.php'); ?>
                 </script>
             <?php endif;?>
         <?php endif;?>
-        <p><a href="<?=e(url('member/pembayaran.php?id='.$id.'&step=method'))?>">← Kembali ke pilihan metode</a></p>
+        <p><a href="<?=e(url('member/pembayaran.php?id='.$id.'&step=method'))?>" class="btn btn-secondary">← Kembali ke pilihan metode</a></p>
     <?php endif;?>
 <?php elseif($item&&$item['status']==='cancelled'):?><p>Permintaan pengiriman dibatalkan. <?=!empty($item['admin_note'])?'Catatan admin: '.e($item['admin_note']):'Batas pembayaran tiga jam telah lewat dan stok buku dikembalikan.'?></p>
 <?php elseif($item&&$item['status']==='courier_pending'):?><p>Pembayaran tercatat. Paket menunggu admin menyerahkannya kepada kurir.</p>

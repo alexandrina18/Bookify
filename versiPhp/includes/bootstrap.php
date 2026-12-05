@@ -220,6 +220,20 @@ CREATE TABLE IF NOT EXISTS deleted_records (
     record_data TEXT NOT NULL, deleted_by_user_id INTEGER, deleted_by_role TEXT NOT NULL DEFAULT 'system',
     deleted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS email_notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    recipient_id INTEGER NOT NULL,
+    recipient_email TEXT NOT NULL,
+    notification_type TEXT NOT NULL,
+    related_id INTEGER,
+    subject TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    sent_at TEXT,
+    error_message TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (recipient_id) REFERENCES users(id)
+);
 SQL);
 
     $budgetMigration = $db->prepare('SELECT 1 FROM app_migrations WHERE name=?');

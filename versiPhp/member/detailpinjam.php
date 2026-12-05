@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/member.php';
+require_once __DIR__ . '/../includes/notifications.php';
 $user = require_login();
 if ($user['role'] === 'admin') redirect('admin/dashboard.php');
 
@@ -22,28 +23,39 @@ $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
 $dueDate = $now->modify('+7 days')->setTime(17, 0);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    error_log("POST request received for borrowing");
     $fulfillmentMethod = $_POST['fulfillment_method'] ?? 'pickup';
+    error_log("Fulfillment method: $fulfillmentMethod");
+
     if (!in_array($fulfillmentMethod, ['pickup', 'delivery'], true)) {
+        error_log("Invalid fulfillment method");
         flash('Pilih metode penerimaan buku yang valid.', 'error');
         redirect('member/katalog.php');
     }
 
     if (!$book || (int)$book['available'] < 1) {
+        error_log("Book not available");
         flash('Buku tidak tersedia untuk dipinjam.', 'error');
         redirect('member/katalog.php');
     }
 
     $activeCount = count_of('borrowings', 'user_id=? AND status IN ("active","overdue","pickup_pending","awaiting_payment","courier_pending","in_transit")', [$user['id']]);
+    error_log("Active count: $activeCount");
     if ($activeCount >= 3) {
+        error_log("Max borrowing limit reached");
         flash('Batas peminjaman maksimal 3 buku. Selesaikan peminjaman sebelumnya terlebih dahulu.', 'error');
         redirect('member/peminjaman.php');
     }
 
     $hasUnpaidFine = count_of('fines', 'user_id=? AND status="unpaid"', [$user['id']]);
+    error_log("Has unpaid fine: $hasUnpaidFine");
     if ($hasUnpaidFine > 0) {
+        error_log("Redirecting to fines page");
         flash('Anda memiliki denda yang belum dibayar. Silakan lunasi denda sebelum meminjam.', 'error');
         redirect('member/denda.php');
     }
+
+    error_log("Starting database transaction");
 
     $db = pdo();
     $db->beginTransaction();
@@ -62,7 +74,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'INSERT INTO borrowings(user_id,book_id,due_date,status,fulfillment_method,delivery_address,shipping_fee,payment_deadline) VALUES(?,?,?,"awaiting_payment","delivery",?,15000,?)',
                 [$user['id'], $book['id'], $dueDate->format('Y-m-d H:i:s'), $studentAddress, $paymentDeadline]
             );
+            $borrowingId = (int) $db->lastInsertId();
             $db->commit();
+            
+            error_log("Sending borrowing email notification for borrowing ID: $borrowingId");
+
+            // Send email notification to user only
+            try {
+                notifyBorrowingRequestSubmitted(
+                    $user['id'],
+                    $studentName,
+                    $studentEmail,
+                    $borrowingId,
+                    $book['title'],
+                    $book['book_id'],
+                    $book['author'],
+                    'delivery',
+                    $studentAddress
+                );
+                error_log("Borrowing email notification sent successfully to user");
+            } catch (Exception $e) {
+                error_log("Failed to send borrowing email: " . $e->getMessage());
+            }
+            
             flash('Permintaan pengiriman tercatat. Selesaikan pembayaran sebelum ' . date_id($paymentDeadline, true) . '.');
             redirect('member/peminjaman.php');
         }
@@ -72,7 +106,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'INSERT INTO borrowings(user_id,book_id,due_date,status,fulfillment_method,pickup_deadline,delivery_address) VALUES(?,?,?,"pickup_pending","pickup",?,?)',
             [$user['id'], $book['id'], $dueDate->format('Y-m-d H:i:s'), $pickupDeadline, $studentAddress]
         );
+        $borrowingId = (int) $db->lastInsertId();
         $db->commit();
+
+        error_log("Sending borrowing email notification for pickup borrowing ID: $borrowingId");
+
+        // Send email notification to user only
+        try {
+            notifyBorrowingRequestSubmitted(
+                $user['id'],
+                $studentName,
+                $studentEmail,
+                $borrowingId,
+                $book['title'],
+                $book['book_id'],
+                $book['author'],
+                'pickup',
+                $studentAddress
+            );
+            error_log("Borrowing email notification sent successfully to user");
+        } catch (Exception $e) {
+            error_log("Failed to send borrowing email: " . $e->getMessage());
+        }
+
         flash('Permintaan ambil di tempat tercatat. Tunggu konfirmasi admin; masa pinjam 7 hari dimulai setelah disetujui.');
         redirect('member/peminjaman.php');
     } catch (Throwable $error) {
