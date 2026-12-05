@@ -12,7 +12,7 @@ const DB_FILE = __DIR__ . '/../storage/bookify.sqlite';
 
 function database_driver(): string
 {
-    $driver = strtolower(getenv('BOOKIFY_DB_DRIVER') ?: 'mysql');
+    $driver = strtolower(getenv('BOOKIFY_DB_DRIVER') ?: 'sqlite');
     if (!in_array($driver, ['mysql', 'sqlite'], true)) {
         throw new RuntimeException('BOOKIFY_DB_DRIVER harus bernilai mysql atau sqlite.');
     }

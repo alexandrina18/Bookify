@@ -20,7 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             execute('UPDATE books SET available=available+1 WHERE id=?', [$borrowing['book_id']]);
             if ($late > 0) {
-                execute('INSERT INTO fines (user_id,borrowing_id,days_late,amount,status,type) VALUES (?,?,?,?,"unpaid","late")', [$borrowing['user_id'], $borrowing['id'], $late, $late * 1000]);
+                $existingFine = one('SELECT id FROM fines WHERE borrowing_id=?', [$borrowing['id']]);
+                if (!$existingFine) {
+                    execute('INSERT INTO fines (user_id,borrowing_id,days_late,amount,status,type) VALUES (?,?,?,?,"unpaid","late")', [$borrowing['user_id'], $borrowing['id'], $late, $late * 1000]);
+                }
             }
             $db->commit();
             flash('Pengembalian berhasil. ' . ($late ? 'Denda: ' . rupiah($late * 1000) : 'Tidak ada denda.'));
