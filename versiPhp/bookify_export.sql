@@ -1,6 +1,6 @@
 -- Database Export: Perpustakaan SMA GLITZ (Bookify)
 -- Format: MySQL / MariaDB
--- Diekspor pada: 2026-12-05 00:28:05
+-- Diekspor pada: 2026-12-06 12:59:31
 
 CREATE DATABASE IF NOT EXISTS `bookify` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `bookify`;
@@ -12,21 +12,21 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `member_id` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `phone` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `gender` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `address` text COLLATE utf8mb4_unicode_ci,
-  `password` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'member',
-  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `member_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `gender` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `password` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'member',
+  `status` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `photo_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `nik` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `nis` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `kelas` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `photo_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nik` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nis` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kelas` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_0` (`email`),
   UNIQUE KEY `uq_users_1` (`member_id`)
@@ -52,8 +52,8 @@ INSERT INTO `users` (`id`, `member_id`, `name`, `email`, `phone`, `gender`, `add
 DROP TABLE IF EXISTS `publishers`;
 CREATE TABLE `publishers` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `location` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `location` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
@@ -72,19 +72,19 @@ INSERT INTO `publishers` (`id`, `name`, `location`, `created_at`, `updated_at`) 
 DROP TABLE IF EXISTS `books`;
 CREATE TABLE `books` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `book_id` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `author` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `book_id` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `author` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `year` int DEFAULT NULL,
   `pages` int DEFAULT NULL,
-  `genre` text COLLATE utf8mb4_unicode_ci,
+  `genre` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `stock` int NOT NULL DEFAULT '1',
   `available` int NOT NULL DEFAULT '1',
-  `cover_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `cover_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `publisher_id` int DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `synopsis` text COLLATE utf8mb4_unicode_ci,
+  `synopsis` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_books_0` (`book_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -92,7 +92,7 @@ CREATE TABLE `books` (
 -- Dumping data untuk tabel `books`
 INSERT INTO `books` (`id`, `book_id`, `title`, `author`, `year`, `pages`, `genre`, `stock`, `available`, `cover_url`, `publisher_id`, `created_at`, `updated_at`, `synopsis`) VALUES
 ('1', 'BK001', 'Laskar Pelangi', 'Andrea Hirata', '2005', '529', 'Novel', '3', '2', 'assets/covers/BK001.jpg', '3', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
-('2', 'BK002', 'Bumi Manusia', 'Pramoedya Ananta Toer', '1980', '535', 'Novel', '2', '2', 'assets/covers/BK002.jpg', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
+('2', 'BK002', 'Bumi Manusia', 'Pramoedya Ananta Toer', '1980', '535', 'Novel', '2', '1', 'assets/covers/BK002.jpg', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('3', 'BK003', 'Pemrograman Web dengan Next.js', 'Ahmad Fauzi', '2023', '420', 'Teknologi', '4', '3', 'assets/covers/BK003.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('4', 'BK004', 'Dasar-dasar Sistem Informasi', 'Budi Sutedjo', '2022', '310', 'Teknologi', '5', '4', 'assets/covers/BK004.jpg', '2', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
 ('5', 'BK005', 'Filosofi Teras', 'Henry Manampiring', '2019', '316', 'Filsafat', '3', '0', 'assets/covers/BK005.jpg', '1', '2026-11-23 00:28:26', '2026-11-23 00:28:26', NULL),
@@ -115,24 +115,24 @@ CREATE TABLE `borrowings` (
   `borrowed_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `due_date` datetime NOT NULL,
   `returned_at` datetime DEFAULT NULL,
-  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `status` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
   `renew_count` int NOT NULL DEFAULT '0',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `fulfillment_method` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `pickup_deadline` text COLLATE utf8mb4_unicode_ci,
+  `fulfillment_method` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `pickup_deadline` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `shipping_fee` int NOT NULL DEFAULT '0',
-  `receipt_no` text COLLATE utf8mb4_unicode_ci,
-  `estimated_delivery` text COLLATE utf8mb4_unicode_ci,
-  `payment_method` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `receipt_no` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `estimated_delivery` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `payment_method` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `paid_at` datetime DEFAULT NULL,
-  `delivery_address` text COLLATE utf8mb4_unicode_ci,
-  `payment_deadline` text COLLATE utf8mb4_unicode_ci,
+  `delivery_address` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `payment_deadline` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `history_visible` int NOT NULL DEFAULT '1',
-  `admin_note` text COLLATE utf8mb4_unicode_ci,
+  `admin_note` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `courier_handed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data untuk tabel `borrowings`
 INSERT INTO `borrowings` (`id`, `user_id`, `book_id`, `borrowed_at`, `due_date`, `returned_at`, `status`, `renew_count`, `created_at`, `updated_at`, `fulfillment_method`, `pickup_deadline`, `shipping_fee`, `receipt_no`, `estimated_delivery`, `payment_method`, `paid_at`, `delivery_address`, `payment_deadline`, `history_visible`, `admin_note`, `courier_handed_at`) VALUES
@@ -155,7 +155,8 @@ INSERT INTO `borrowings` (`id`, `user_id`, `book_id`, `borrowed_at`, `due_date`,
 ('17', '2', '6', '2026-12-03 21:52:33', '2026-12-10 17:00:00', '2026-12-04 23:29:08', 'returned', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Merdeka No. 15, Semarang', NULL, '1', NULL, NULL),
 ('18', '2', '8', '2026-12-03 21:52:33', '2026-12-10 17:00:00', NULL, 'in_transit', '0', '2026-12-03 14:52:33', '2026-12-03 14:52:33', 'delivery', NULL, '15000', 'GL261204233044BC9F', '2026-12-06 23:30:44', 'qris', '2026-12-04 23:30:44', 'Jl. Merdeka No. 15, Semarang', '2027-01-02 21:52:33', '1', NULL, NULL),
 ('19', '2', '11', '2026-11-26 22:32:30', '2026-12-03 22:32:30', '2026-12-03 22:32:30', 'returned', '0', '2026-12-03 15:32:30', '2026-12-03 15:32:30', 'pickup', NULL, '0', NULL, NULL, NULL, NULL, NULL, NULL, '1', NULL, NULL),
-('20', '3', '9', '2026-12-04 23:29:23', '2026-12-11 17:00:00', NULL, 'active', '0', '2026-12-04 23:29:23', '2026-12-04 23:29:23', 'sekolah', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Pahlawan No. 28, Semarang', NULL, '1', NULL, NULL);
+('20', '3', '9', '2026-12-04 23:29:23', '2026-12-11 17:00:00', NULL, 'active', '0', '2026-12-04 23:29:23', '2026-12-04 23:29:23', 'sekolah', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Pahlawan No. 28, Semarang', NULL, '1', NULL, NULL),
+('21', '5', '2', '2026-12-06 11:45:29', '2026-12-13 17:00:00', NULL, 'active', '0', '2026-12-06 11:45:29', '2026-12-06 11:45:29', 'sekolah', NULL, '0', NULL, NULL, NULL, NULL, 'Jl. Diponegoro No. 44, Semarang', NULL, '1', NULL, NULL);
 
 -- --------------------------------------------------------
 -- Struktur tabel `fines`
@@ -168,9 +169,9 @@ CREATE TABLE `fines` (
   `days_late` int NOT NULL DEFAULT '0',
   `amount` int NOT NULL,
   `book_price` int DEFAULT NULL,
-  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'unpaid',
-  `type` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'late',
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `status` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'unpaid',
+  `type` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'late',
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -190,10 +191,14 @@ CREATE TABLE `reviews` (
   `user_id` int NOT NULL,
   `book_id` int NOT NULL,
   `rating` int NOT NULL,
-  `review` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `review` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dumping data untuk tabel `reviews`
+INSERT INTO `reviews` (`id`, `user_id`, `book_id`, `rating`, `review`, `created_at`) VALUES
+('1', '2', '4', '5', 'Menginspirasi!', '2026-12-06 11:34:58');
 
 -- --------------------------------------------------------
 -- Struktur tabel `extensions`
@@ -205,12 +210,12 @@ CREATE TABLE `extensions` (
   `borrowing_id` int NOT NULL,
   `requested_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `new_due_date` datetime DEFAULT NULL,
-  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `admin_note` text COLLATE utf8mb4_unicode_ci,
+  `status` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `admin_note` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `reviewed_at` datetime DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `reason` text COLLATE utf8mb4_unicode_ci,
+  `reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `duration_days` int NOT NULL DEFAULT '7',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -227,13 +232,13 @@ CREATE TABLE `complaints` (
   `id` int NOT NULL AUTO_INCREMENT,
   `user_id` int NOT NULL,
   `book_id` int NOT NULL,
-  `type` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
-  `status` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `admin_note` text COLLATE utf8mb4_unicode_ci,
+  `type` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `status` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `admin_note` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `photo_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `photo_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -285,12 +290,17 @@ CREATE TABLE `fine_reminders` (
 DROP TABLE IF EXISTS `announcements`;
 CREATE TABLE `announcements` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `content` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dumping data untuk tabel `announcements`
+INSERT INTO `announcements` (`id`, `title`, `content`, `created_at`, `updated_at`) VALUES
+('2', 'Layanan Peminjaman Otomatis Mahasiswa', 'Siswa SMA GLITZ dapat langsung meminjam buku melalui katalog tanpa perlu menginput alarmat manual. Seluruh data identitas siswa otomatis terverihkasi sistem perpustakaan', '2026-12-06 12:30:51', '2026-12-06 12:30:51'),
+('3', 'Durasi Peminjaman', 'Masa peminjaman buku standar adalah 7 hari. Harap mengembalikan buku tepat waktu agar teman-teman lainnya dapat membaca', '2026-12-06 12:31:47', '2026-12-06 12:31:47');
 
 -- --------------------------------------------------------
 -- Struktur tabel `deleted_records`
@@ -298,13 +308,17 @@ CREATE TABLE `announcements` (
 DROP TABLE IF EXISTS `deleted_records`;
 CREATE TABLE `deleted_records` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `table_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `record_id` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `record_data` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `table_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `record_id` varchar(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `record_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `deleted_by_user_id` int DEFAULT NULL,
-  `deleted_by_role` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deleted_by_role` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `deleted_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dumping data untuk tabel `deleted_records`
+INSERT INTO `deleted_records` (`id`, `table_name`, `record_id`, `record_data`, `deleted_by_user_id`, `deleted_by_role`, `deleted_at`) VALUES
+('1', 'announcements', '1', '{\"id\":1,\"title\":\"Program Bebas Denda Keterlambatan Pengembalian Buku\",\"content\":\"Dalam rangka menyambut akhir tahun, perpustakaan mengadakan program penghapusan denda keterlambatan mulai 15 – 20 Desember 2026. Segera kembalikan buku yang melewati batas waktu peminjaman ke meja sirkulasi tanpa dikenakan biaya denda sepeser pun.\",\"created_at\":\"2026-12-06 11:26:28\",\"updated_at\":\"2026-12-06 11:26:42\"}', '1', 'admin', '2026-12-06 11:26:46');
 
 SET FOREIGN_KEY_CHECKS = 1;

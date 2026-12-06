@@ -330,6 +330,7 @@ function detectStudentInfo() {
                 <th>Tanggal Pinjam</th>
                 <th>Jatuh Tempo</th>
                 <th>Status</th>
+                <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
@@ -349,11 +350,21 @@ function detectStudentInfo() {
                 <td><?= in_array($row['status'], ['active', 'overdue', 'returned'], true) ? date_id($row['borrowed_at']) : '—' ?></td>
                 <td><?= in_array($row['status'], ['active', 'overdue', 'returned'], true) ? date_id($row['due_date']) : '—' ?></td>
                 <td><?= status_badge($row['status']) ?></td>
+                <td>
+                    <?php if (in_array($row['status'], ['active', 'overdue', 'pickup_pending', 'courier_pending', 'in_transit'], true)): ?>
+                        <form method="post" action="<?= e(url('admin/returns.php')) ?>" onsubmit="return confirm('Selesaikan peminjaman ini dan tandai buku sudah dikembalikan?')">
+                            <input type="hidden" name="borrowing_id" value="<?= (int)$row['id'] ?>">
+                            <button type="submit" class="btn btn-sm btn-primary">Selesaikan</button>
+                        </form>
+                    <?php else: ?>
+                        —
+                    <?php endif; ?>
+                </td>
             </tr>
             <?php endforeach; ?>
             <?php if (!$data): ?>
             <tr>
-                <td colspan="6" class="muted" style="text-align:center;padding:24px;">Belum ada riwayat peminjaman.</td>
+                <td colspan="7" class="muted" style="text-align:center;padding:24px;">Belum ada riwayat peminjaman.</td>
             </tr>
             <?php endif; ?>
         </tbody>
