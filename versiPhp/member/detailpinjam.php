@@ -8,6 +8,9 @@ expire_pickup_reservations((int)$user['id']);
 expire_unpaid_delivery_requests((int)$user['id']);
 
 $book = one('SELECT b.*, p.name as publisher_name FROM books b LEFT JOIN publishers p ON p.id=b.publisher_id WHERE b.id=?', [(int)($_GET['book'] ?? $_POST['book_id'] ?? 0)]);
+$bookReviews = $book
+    ? rows('SELECT r.rating,r.review,r.created_at,u.name FROM reviews r JOIN users u ON u.id=r.user_id WHERE r.book_id=? ORDER BY r.created_at DESC', [(int)$book['id']])
+    : [];
 
 // Ambil data lengkap siswa dari database
 $student = one('SELECT * FROM users WHERE id=?', [(int)$user['id']]);
@@ -168,6 +171,26 @@ member_start('Detail Peminjaman', $user, 'katalog.php');
                 </div>
             </div>
         </div>
+
+        <section class="member-section">
+            <div class="member-section-heading">
+                <div>
+                    <span class="member-kicker">ULASAN PEMBACA</span>
+                    <h2>Review buku ini</h2>
+                </div>
+            </div>
+            <?php if ($bookReviews): ?>
+                <?php foreach ($bookReviews as $review): ?>
+                    <article class="notice member-notice-card">
+                        <b><?= str_repeat('★', max(0, min(5, (int)$review['rating']))) ?></b>
+                        <p><?= e($review['review']) ?></p>
+                        <small class="muted"><?= e(mask_reviewer_name((string)$review['name'])) ?> · <?= date_id($review['created_at'], true) ?></small>
+                    </article>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p class="muted">Belum ada review untuk buku ini.</p>
+            <?php endif; ?>
+        </section>
 
         <!-- Data Siswa Terdeteksi Otomatis -->
         <div class="card" style="background:#fff9fb;border:1px solid #fbcfe8;border-radius:14px;padding:20px;margin-bottom:20px;">

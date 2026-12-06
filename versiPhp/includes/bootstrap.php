@@ -39,6 +39,24 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+function mask_reviewer_name(string $name): string
+{
+    $name = trim($name);
+    if ($name === '') {
+        return 'pengguna*****';
+    }
+
+    preg_match('/^(.{1,4})/u', $name, $matches);
+    $prefix = $matches[1] ?? substr($name, 0, 4);
+    if (function_exists('mb_strtolower')) {
+        $prefix = mb_strtolower($prefix, 'UTF-8');
+    } else {
+        $prefix = strtolower($prefix);
+    }
+
+    return $prefix . '*****';
+}
+
 function format_attendance_duration(int $duration): string
 {
     $duration = max(0, $duration);

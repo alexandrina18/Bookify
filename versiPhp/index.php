@@ -49,7 +49,7 @@ page_head('Perpustakaan SMA GLITZ');
         <?php if ($book['publisher_name']): ?><small class="muted"><?= e($book['publisher_name']) ?></small><?php endif; ?>
         <p class="<?= $book['available'] > 0 ? 'available' : 'unavailable' ?>"><b><?= $book['available'] > 0 ? $book['available'] . ' tersedia' : 'Tidak tersedia' ?></b> <small class="muted">· <?= e($book['book_id']) ?></small></p>
         <?php $bookReviews=rows('SELECT r.rating,r.review,r.created_at,u.name FROM reviews r JOIN users u ON u.id=r.user_id JOIN books k ON k.id=r.book_id WHERE r.book_id=? ORDER BY r.created_at DESC LIMIT 2',[$book['id']]); foreach($bookReviews as $review):?>
-          <p class="landing-review"><b><?=str_repeat('★',(int)$review['rating'])?></b> <?=e($review['review'])?><small> — <?=e($review['name'])?></small></p>
+          <p class="landing-review"><b><?=str_repeat('★',(int)$review['rating'])?></b> <?=e($review['review'])?><small> — <?=e(mask_reviewer_name((string)$review['name']))?></small></p>
         <?php endforeach;?>
       </div>
     </article>
