@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 $db = pdo();
 
-$tables = ['users', 'publishers', 'books', 'borrowings', 'fines', 'reviews', 'extensions', 'complaints', 'attendances', 'fine_reminders', 'deleted_records', 'system_settings'];
+$tables = ['users', 'publishers', 'books', 'borrowings', 'fines', 'reviews', 'extensions', 'complaints', 'attendances', 'fine_reminders', 'announcements', 'deleted_records', 'system_settings'];
 
 if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
     $database = (string)$db->query('SELECT DATABASE()')->fetchColumn();

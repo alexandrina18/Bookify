@@ -2,15 +2,6 @@
 require_once __DIR__ . '/../includes/layout.php';
 require_admin();
 
-// Create announcements table if not exists
-pdo()->exec("CREATE TABLE IF NOT EXISTS announcements (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    content TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-)");
-
 // Handle announcement submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_announcement'])) {
     $title = trim($_POST['title'] ?? '');
@@ -19,7 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_announcement']
     if ($title === '' || $content === '') {
         flash('Judul dan isi pengumuman wajib diisi.', 'error');
     } else {
-        execute('INSERT INTO announcements (title, content) VALUES (?, ?)', [$title, $content]);
+        $now = date('Y-m-d H:i:s');
+        execute('INSERT INTO announcements (title, content, created_at, updated_at) VALUES (?, ?, ?, ?)', [$title, $content, $now, $now]);
         flash('Pengumuman berhasil dibuat.', 'success');
         redirect('admin/dashboard.php');
     }
@@ -28,9 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_announcement']
 // Handle announcement deletion
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_announcement'])) {
     $id = (int)($_POST['announcement_id'] ?? 0);
-    if ($id > 0) {
-        execute('DELETE FROM announcements WHERE id = ?', [$id]);
+    if ($id > 0 && archive_and_delete('announcements', $id)) {
         flash('Pengumuman berhasil dihapus.', 'success');
+    } else {
+        flash('Pengumuman tidak ditemukan.', 'error');
     }
     redirect('admin/dashboard.php');
 }
@@ -41,10 +34,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_announcement']
     $title = trim($_POST['title'] ?? '');
     $content = trim($_POST['content'] ?? '');
 
-    if ($title === '' || $content === '') {
+    if ($id < 1 || !one('SELECT id FROM announcements WHERE id = ?', [$id])) {
+        flash('Pengumuman tidak ditemukan.', 'error');
+    } elseif ($title === '' || $content === '') {
         flash('Judul dan isi pengumuman wajib diisi.', 'error');
     } else {
-        execute('UPDATE announcements SET title = ?, content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [$title, $content, $id]);
+        execute('UPDATE announcements SET title = ?, content = ?, updated_at = ? WHERE id = ?', [$title, $content, date('Y-m-d H:i:s'), $id]);
         flash('Pengumuman berhasil diperbarui.', 'success');
         redirect('admin/dashboard.php');
     }

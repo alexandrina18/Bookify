@@ -12,7 +12,7 @@ const DB_FILE = __DIR__ . '/../storage/bookify.sqlite';
 
 function database_driver(): string
 {
-    $driver = strtolower(getenv('BOOKIFY_DB_DRIVER') ?: 'sqlite');
+    $driver = strtolower(getenv('BOOKIFY_DB_DRIVER') ?: 'mysql');
     if (!in_array($driver, ['mysql', 'sqlite'], true)) {
         throw new RuntimeException('BOOKIFY_DB_DRIVER harus bernilai mysql atau sqlite.');
     }
@@ -43,6 +43,52 @@ function format_attendance_duration(int $duration): string
 {
     $duration = max(0, $duration);
     return intdiv($duration, 60) . ' jam ' . ($duration % 60) . ' menit';
+}
+
+function member_barcode_svg(string $nim): ?string
+{
+    if (preg_match('/^[0-9]+$/D', $nim) !== 1) {
+        return null;
+    }
+
+    $patterns = [
+        '0' => 'nnnwwnwnn',
+        '1' => 'wnnwnnnnw',
+        '2' => 'nnwwnnnnw',
+        '3' => 'wnwwnnnnn',
+        '4' => 'nnnwwnnnw',
+        '5' => 'wnnwwnnnn',
+        '6' => 'nnwwwnnnn',
+        '7' => 'nnnwnnwnw',
+        '8' => 'wnnwnnwnn',
+        '9' => 'nnwwnnwnn',
+        '*' => 'nwnnwnwnn',
+    ];
+    $encoded = '*' . $nim . '*';
+    $narrow = 2;
+    $wide = 6;
+    $quiet = 10 * $narrow;
+    $width = $quiet * 2 + strlen($encoded) * (6 * $narrow + 3 * $wide)
+        + (strlen($encoded) - 1) * $narrow;
+    $x = $quiet;
+    $bars = '';
+
+    foreach (str_split($encoded) as $characterIndex => $character) {
+        foreach (str_split($patterns[$character]) as $index => $unit) {
+            $barWidth = $unit === 'w' ? $wide : $narrow;
+            if ($index % 2 === 0) {
+                $bars .= '<rect x="' . $x . '" y="2" width="' . $barWidth . '" height="44"/>';
+            }
+            $x += $barWidth;
+        }
+        if ($characterIndex < strlen($encoded) - 1) {
+            $x += $narrow;
+        }
+    }
+
+    return '<svg class="member-barcode-image" role="img" aria-label="Barcode NIM ' . e($nim)
+        . '" xmlns="http://www.w3.org/2000/svg" width="' . $width . '" height="48" viewBox="0 0 ' . $width . ' 48" preserveAspectRatio="none">'
+        . '<rect width="100%" height="100%" fill="#fff"/><g fill="#111">' . $bars . '</g></svg>';
 }
 
 function redirect(string $path): never
@@ -112,6 +158,15 @@ CREATE TABLE IF NOT EXISTS fine_reminders (
     ends_at DATETIME NOT NULL,
     last_sent_at DATETIME NULL,
     sent_count INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+SQL);
+    $db->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS announcements (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 SQL);
     $db->exec(<<<'SQL'
@@ -213,6 +268,10 @@ CREATE TABLE IF NOT EXISTS fine_reminders (
     id INTEGER PRIMARY KEY AUTOINCREMENT, fine_id INTEGER NOT NULL UNIQUE, user_id INTEGER NOT NULL,
     next_reminder_at TEXT NOT NULL, ends_at TEXT NOT NULL, last_sent_at TEXT, sent_count INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (fine_id) REFERENCES fines(id), FOREIGN KEY (user_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS announcements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, content TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS deleted_records (
@@ -524,6 +583,8 @@ function login(string $memberId, string $password, ?string $role = null): bool
     $query = 'SELECT * FROM users WHERE (member_id = ? OR nis = ?)';
     $params = [$memberId, $memberId];
     if ($role !== null) { $query .= ' AND role = ?'; $params[] = $role; }
+    $query .= ' ORDER BY CASE WHEN member_id = ? THEN 0 ELSE 1 END LIMIT 1';
+    $params[] = $memberId;
     $statement = pdo()->prepare($query);
     $statement->execute($params);
     $user = $statement->fetch();
@@ -568,7 +629,7 @@ function execute(string $query, array $params = []): bool
 
 function archive_and_delete(string $table, int $id): bool
 {
-    $allowedTables = ['publishers', 'books'];
+    $allowedTables = ['publishers', 'books', 'announcements'];
     if (!in_array($table, $allowedTables, true)) {
         throw new InvalidArgumentException('Tabel tidak diizinkan untuk dihapus.');
     }
