@@ -73,11 +73,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Batas peminjaman siswa maksimal 3 buku.', 'error');
         } else {
             $start = new DateTimeImmutable('now');
-            $due = $start->modify('+7 days')->setTime(17, 0);
+            $due = $start->modify('+1 day')->setTime(17, 0);
             $approve = pdo()->prepare("UPDATE borrowings SET status='active',borrowed_at=?,due_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pickup_pending' AND pickup_deadline>?");
             $approve->execute([$start->format('Y-m-d H:i:s'), $due->format('Y-m-d H:i:s'), $reservation['id'], $start->format('Y-m-d H:i:s')]);
             if ($approve->rowCount() === 1) {
-                flash('Pengambilan buku dikonfirmasi. Status kini Ongoing dan masa pinjam 7 hari dimulai sekarang.');
+                flash('Pengambilan buku dikonfirmasi. Status kini Ongoing dan masa pinjam 1 hari dimulai sekarang.');
             } else {
                 flash('Permintaan sudah kedaluwarsa atau diproses admin lain. Muat ulang halaman.', 'error');
             }
@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (count_of('borrowings', 'user_id=? AND status IN ("active","overdue","pickup_pending","awaiting_payment","courier_pending","in_transit")', [$member['id']]) >= 3) {
         flash('Batas peminjaman maksimal 3 buku untuk setiap siswa.', 'error');
     } else {
-        $dueDate = date('Y-m-d H:i:s', strtotime('+7 days 17:00:00'));
+        $dueDate = date('Y-m-d H:i:s', strtotime('+1 day 17:00:00'));
         execute(
             'INSERT INTO borrowings (user_id, book_id, due_date, status, fulfillment_method, delivery_address) VALUES (?,?,?,"active","sekolah",?)',
             [$member['id'], $book['id'], $dueDate, $member['address']]

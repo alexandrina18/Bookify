@@ -23,7 +23,7 @@ $studentEmail = $student['email'] ?? '-';
 
 // Hitung durasi dan jatuh tempo
 $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
-$dueDate = $now->modify('+7 days')->setTime(17, 0);
+$dueDate = $now->modify('+1 day')->setTime(17, 0);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     error_log("POST request received for borrowing");
@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             error_log("Failed to send borrowing email: " . $e->getMessage());
         }
 
-        flash('Permintaan ambil di tempat tercatat. Tunggu konfirmasi admin; masa pinjam 7 hari dimulai setelah disetujui.');
+        flash('Permintaan ambil di tempat tercatat. Tunggu konfirmasi admin; masa pinjam 1 hari dimulai setelah disetujui.');
         redirect('member/peminjaman.php');
     } catch (Throwable $error) {
         if ($db->inTransaction()) {
@@ -166,8 +166,8 @@ member_start('Detail Peminjaman', $user, 'katalog.php');
                 </p>
                 <div style="display:flex;gap:12px;font-size:13px;flex-wrap:wrap;">
                     <span class="badge badge-active"><?= (int)$book['available'] ?> eksemplar tersedia</span>
-                    <span class="badge" style="background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;">Durasi Pinjam: 7 Hari</span>
-                    <span class="badge" style="background:#fef3c7;color:#92400e;">Masa pinjam 7 hari dimulai setelah persetujuan admin / estimasi tiba</span>
+                    <span class="badge" style="background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;">Durasi Pinjam: 1 Hari</span>
+                    <span class="badge" style="background:#fef3c7;color:#92400e;">Masa pinjam 1 hari dimulai setelah persetujuan admin / estimasi tiba</span>
                 </div>
             </div>
         </div>

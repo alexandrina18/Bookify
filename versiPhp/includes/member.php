@@ -75,5 +75,5 @@ function expire_unpaid_delivery_requests(int $userId): void {
 
 function activate_estimated_deliveries(int $userId): void {
     $items=rows("SELECT id,estimated_delivery FROM borrowings WHERE user_id=? AND fulfillment_method='delivery' AND status='in_transit'",[$userId]);
-    foreach($items as $item){if(!empty($item['estimated_delivery'])&&strtotime($item['estimated_delivery'])<=time()){$dueDate=(new DateTimeImmutable($item['estimated_delivery'],new DateTimeZone('Asia/Jakarta')))->modify('+7 days')->setTime(17,0)->format('Y-m-d H:i:s');execute("UPDATE borrowings SET status='active',borrowed_at=?,due_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='in_transit'",[$item['estimated_delivery'],$dueDate,$item['id']]);}}
+    foreach($items as $item){if(!empty($item['estimated_delivery'])&&strtotime($item['estimated_delivery'])<=time()){$dueDate=(new DateTimeImmutable($item['estimated_delivery'],new DateTimeZone('Asia/Jakarta')))->modify('+1 day')->setTime(17,0)->format('Y-m-d H:i:s');execute("UPDATE borrowings SET status='active',borrowed_at=?,due_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='in_transit'",[$item['estimated_delivery'],$dueDate,$item['id']]);}}
 }

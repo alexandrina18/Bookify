@@ -27,6 +27,6 @@ member_start('Peminjaman Saya',$user,'peminjaman.php'); ?>
         </div>
     </td>
 </tr>
-<?php endforeach;?><?php if(!$items):?><tr><td colspan="6">Belum ada peminjaman.</td></tr><?php endif;?></tbody></table></div><p class="muted">Jam layanan ambil langsung: Senin–Jumat 08.00–17.00, Sabtu 08.00–13.00. Minggu tutup. Peminjaman maksimal 7 hari.</p></section><?php member_end(); ?>
+<?php endforeach;?><?php if(!$items):?><tr><td colspan="6">Belum ada peminjaman.</td></tr><?php endif;?></tbody></table></div><p class="muted">Jam layanan ambil langsung: Senin–Jumat 08.00–17.00, Sabtu 08.00–13.00. Minggu tutup. Peminjaman maksimal 1 hari.</p></section><?php member_end(); ?>
 
 
